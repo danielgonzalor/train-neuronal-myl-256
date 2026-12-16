@@ -59,7 +59,11 @@ function mapActionToCandidate(act, idx, view, actor) {
     actionType = "BLOQUEAR";
     zoneOrigin = "campo";
   } else if (act.type === "CHOOSE") {
-    if (phase === "DECLARE_BLOCK" || phase === "TALISMAN_WAR") {
+    const pendingKind = view.state.pending?.kind || "";
+    if (pendingKind === "hand_limit_discard" || phase === "DRAW") {
+      actionType = "DESCARTAR_MANO";
+      zoneOrigin = "mano";
+    } else if (phase === "DECLARE_BLOCK" || phase === "TALISMAN_WAR") {
       actionType = "RESPUESTA_BLOQUEO";
       zoneOrigin = "campo";
     } else {

@@ -268,12 +268,13 @@ CAND_ACTION_TYPES_V8 = [
     "ATACAR",
     "BLOQUEAR",
     "RESPUESTA_BLOQUEO",
+    "DESCARTAR_MANO",
 ]
 CAND_ZONES_V8 = ["mano", "campo", "cementerio", "destierro", "mazo_tutor", "sistema"]
 THREAT_LABELS_V8 = ["masivo", "reventar_oros", "robo_combo", "aggro_presion"]
 STATE_DIM_V8 = 128
 BELIEF_IN_DIM_V8 = 32
-CAND_DIM_V8 = 40
+CAND_DIM_V8 = 41
 CARD_EMB_DIM_V8 = 32
 
 

@@ -207,26 +207,26 @@ def encode_candidate_v8(cand: dict[str, Any]) -> tuple[np.ndarray, int, int]:
         feat[CAND_ACTION_TYPES_V8.index(at)] = 1.0
     zo = cand.get("zone_origin", "sistema")
     if zo in CAND_ZONES_V8:
-        feat[11 + CAND_ZONES_V8.index(zo)] = 1.0
-    feat[17] = min(float(cand.get("cost", 0)), 8.0) / 8.0
-    feat[18] = min(float(cand.get("strength", 0)), 10.0) / 10.0
+        feat[12 + CAND_ZONES_V8.index(zo)] = 1.0
+    feat[18] = min(float(cand.get("cost", 0)), 8.0) / 8.0
+    feat[19] = min(float(cand.get("strength", 0)), 10.0) / 10.0
     ck = cand.get("card_kind") or ""
     if ck in CARD_KINDS:
-        feat[19 + CARD_KINDS.index(ck)] = 1.0
+        feat[20 + CARD_KINDS.index(ck)] = 1.0
     race = _strip_accents(cand.get("race", ""))
     for r_i, r_name in enumerate(BELIEF_RACES[:6]):
         if r_name in race:
-            feat[24 + r_i] = 1.0
+            feat[25 + r_i] = 1.0
     rules = cand.get("rules_text", "")
     for t_i, kw in enumerate(("destruye", "roba", "busca", "cementerio", "oro")):
         if kw in rules:
-            feat[30 + t_i] = 1.0
+            feat[31 + t_i] = 1.0
     if cand.get("target_card_id") is not None:
-        feat[35] = 1.0
-        feat[36] = min(float(cand.get("target_cost", 0)), 8.0) / 8.0
-        feat[37] = min(float(cand.get("target_strength", 0)), 10.0) / 10.0
-        feat[38] = 1.0 if cand.get("target_ready") else 0.0
-        feat[39] = 1.0 if cand.get("target_owner") == "rival" else 0.0
+        feat[36] = 1.0
+        feat[37] = min(float(cand.get("target_cost", 0)), 8.0) / 8.0
+        feat[38] = min(float(cand.get("target_strength", 0)), 10.0) / 10.0
+        feat[39] = 1.0 if cand.get("target_ready") else 0.0
+        feat[40] = 1.0 if cand.get("target_owner") == "rival" else 0.0
     return feat, int(cand.get("card_vocab_idx", 0)), int(cand.get("target_vocab_idx", 0))
 
 
@@ -245,11 +245,19 @@ def compute_tactical_reward_v8(
     cands = prev_st.get("candidates", [])
     p_masivo, p_rev_oros, p_robo_combo, p_aggro = [float(x) for x in threat_probs]
 
+    own_allies = sum(1 for c in prev_st.get("self_field", []) if c.get("kind") == "Aliado")
+
     # 1. Strict Gold Priority
     if atype == "BAJAR_ORO":
         rew += 0.60 if turn <= 4 else 0.35
         if p_rev_oros > 0.5:
             rew += 0.50
+    elif atype == "JUGAR_MANO" and cand.get("card_kind") in ("Aliado", "Totem") and own_allies < 3:
+        # Board development bonus when presence is low (< 3 allies)
+        rew += 0.45
+    elif atype == "DESCARTAR_MANO":
+        # Strong penalty for hitting 8-card hand_limit_discard
+        rew -= 0.60
     elif atype == "PASAR" and phase == "VIGIL":
         if any(c.get("action_type") == "BAJAR_ORO" for c in cands):
             rew -= 0.80
@@ -259,12 +267,13 @@ def compute_tactical_reward_v8(
         hand = prev_st.get("self_hand", [])
         playable = [c for c in hand if c.get("kind") != "Oro" and int(c.get("cost", 0)) <= ga]
         if playable and ga > 0:
-            own_allies = sum(1 for c in prev_st.get("self_field", []) if c.get("kind") == "Aliado")
             has_block_resp = any(
                 c.get("kind") == "Talisman" and int(c.get("cost", 0)) <= ga
                 for c in hand
             )
-            exempt = (p_masivo > 0.5 and own_allies >= 3) or (has_block_resp and ga >= 1)
+            exempt = (len(hand) < 7) and (
+                (p_masivo > 0.5 and own_allies >= 3) or (has_block_resp and ga >= 1)
+            )
             if not exempt:
                 per_card = -0.30 if (p_robo_combo > 0.5 or p_aggro > 0.5) else -0.20
                 rew += per_card * min(3, len(playable))
