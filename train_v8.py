@@ -502,6 +502,7 @@ def _run_motor_episode(
     deck_p2 = ARCHETYPES_V7[p2_idx]
     m_key = f"{deck_p1.split('/')[0].lower()}_{deck_p2.split('/')[0].lower()}"
     opp_threat_target = deck_threats[p2_idx]
+    dev = next(model.parameters()).device
 
     while not st["done"] and st.get("candidates"):
         actor = st.get("actor", "p1")
@@ -509,6 +510,7 @@ def _run_motor_episode(
 
         if actor == "p2":
             if opp_model is not None:
+                opp_dev = next(opp_model.parameters()).device
                 sv, hi, fi, ori = encode_state_v8(st)
                 bv = encode_belief_v8(st, cards_db)
                 cm_list = [encode_candidate_v8(c) for c in cands]
@@ -517,14 +519,14 @@ def _run_motor_episode(
                 t_ids = np.array([x[2] for x in cm_list], dtype=np.int64)
                 with torch.no_grad():
                     o_idx, _, _, _, _, _, _ = opp_model.select_action(
-                        torch.from_numpy(sv).unsqueeze(0),
-                        torch.from_numpy(bv).unsqueeze(0),
-                        torch.from_numpy(hi).unsqueeze(0),
-                        torch.from_numpy(fi).unsqueeze(0),
-                        torch.from_numpy(ori).unsqueeze(0),
-                        torch.from_numpy(cm),
-                        torch.from_numpy(s_ids),
-                        torch.from_numpy(t_ids),
+                        torch.from_numpy(sv).unsqueeze(0).to(opp_dev),
+                        torch.from_numpy(bv).unsqueeze(0).to(opp_dev),
+                        torch.from_numpy(hi).unsqueeze(0).to(opp_dev),
+                        torch.from_numpy(fi).unsqueeze(0).to(opp_dev),
+                        torch.from_numpy(ori).unsqueeze(0).to(opp_dev),
+                        torch.from_numpy(cm).to(opp_dev),
+                        torch.from_numpy(s_ids).to(opp_dev),
+                        torch.from_numpy(t_ids).to(opp_dev),
                         deterministic=False,
                     )
                 st = env.step(env_id=env_id, action_idx=o_idx, use_bot=False)
@@ -542,14 +544,14 @@ def _run_motor_episode(
 
         with torch.no_grad():
             idx, prob, lp, val, opp_logits, threat_probs, all_probs = model.select_action(
-                torch.from_numpy(sv).unsqueeze(0),
-                torch.from_numpy(bv).unsqueeze(0),
-                torch.from_numpy(hi).unsqueeze(0),
-                torch.from_numpy(fi).unsqueeze(0),
-                torch.from_numpy(ori).unsqueeze(0),
-                torch.from_numpy(cm),
-                torch.from_numpy(s_ids),
-                torch.from_numpy(t_ids),
+                torch.from_numpy(sv).unsqueeze(0).to(dev),
+                torch.from_numpy(bv).unsqueeze(0).to(dev),
+                torch.from_numpy(hi).unsqueeze(0).to(dev),
+                torch.from_numpy(fi).unsqueeze(0).to(dev),
+                torch.from_numpy(ori).unsqueeze(0).to(dev),
+                torch.from_numpy(cm).to(dev),
+                torch.from_numpy(s_ids).to(dev),
+                torch.from_numpy(t_ids).to(dev),
                 deterministic=deterministic,
             )
 
@@ -560,12 +562,12 @@ def _run_motor_episode(
             t2_ok = pred_arch == p2_idx
 
         trace = build_trace_v8(
-            version, game_id, st, cands, all_probs.numpy(), idx, pred_name, deck_p2, m_key, deck_p1, deck_p2
+            version, game_id, st, cands, all_probs.detach().cpu().numpy(), idx, pred_name, deck_p2, m_key, deck_p1, deck_p2
         )
         traces.append(trace)
 
         next_st = env.step(env_id=env_id, action_idx=idx, use_bot=False)
-        rew = compute_tactical_reward_v8(st, next_st, cands[idx], threat_probs.numpy(), actor="p1")
+        rew = compute_tactical_reward_v8(st, next_st, cands[idx], threat_probs.detach().cpu().numpy(), actor="p1")
         total_rew += rew
 
         if record_replay:
@@ -618,15 +620,17 @@ def train_v8(
     np.random.seed(seed)
     torch.manual_seed(seed)
 
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     workers = [MotorV2Env() for _ in range(n_workers)]
     vocab_size = workers[0].vocab_size
     deck_threats = {
         i: compute_deck_threats(d["cardIds"], cards_db)
         for i, d in enumerate(workers[0].decks)
     }
-    print(f"[train_v8] Motor V2 NDJSON ready | workers={n_workers} vocab_size={vocab_size} decks={[d['id'] for d in workers[0].decks]}")
+    gpu_name = torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"
+    print(f"[train_v8] Motor V2 NDJSON ready | device={device} ({gpu_name}) workers={n_workers} vocab_size={vocab_size} decks={[d['id'] for d in workers[0].decks]}")
 
-    model = ActionPointerNetV8(vocab_size=vocab_size)
+    model = ActionPointerNetV8(vocab_size=vocab_size).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.LambdaLR(
         optimizer,
@@ -710,7 +714,7 @@ def train_v8(
             # Class-balanced weights for OpponentBeliefHead
             counts = np.bincount(np.array(b_opp, dtype=np.int64), minlength=len(ARCHETYPES_V7)).astype(np.float32)
             cls_w = np.where(counts > 0, len(b_opp) / (len(ARCHETYPES_V7) * np.maximum(1.0, counts)), 1.0)
-            cls_w_t = torch.tensor(cls_w, dtype=torch.float32)
+            cls_w_t = torch.tensor(cls_w, dtype=torch.float32, device=device)
 
             n_samples = len(b_sv)
             batch_size = min(64, max(1, n_samples))
@@ -735,22 +739,22 @@ def train_v8(
                         pad_mk[r_i, :k_i] = True
 
                     logits, vals, opp_logits, thr_logits = model.forward_batched(
-                        torch.tensor(np.array([b_sv[i] for i in idxs]), dtype=torch.float32),
-                        torch.tensor(np.array([b_bv[i] for i in idxs]), dtype=torch.float32),
-                        torch.tensor(np.array([b_hi[i] for i in idxs]), dtype=torch.long),
-                        torch.tensor(np.array([b_fi[i] for i in idxs]), dtype=torch.long),
-                        torch.tensor(np.array([b_ori[i] for i in idxs]), dtype=torch.long),
-                        torch.tensor(pad_cm, dtype=torch.float32),
-                        torch.tensor(pad_si, dtype=torch.long),
-                        torch.tensor(pad_ti, dtype=torch.long),
-                        torch.tensor(pad_mk, dtype=torch.bool),
+                        torch.tensor(np.array([b_sv[i] for i in idxs]), dtype=torch.float32, device=device),
+                        torch.tensor(np.array([b_bv[i] for i in idxs]), dtype=torch.float32, device=device),
+                        torch.tensor(np.array([b_hi[i] for i in idxs]), dtype=torch.long, device=device),
+                        torch.tensor(np.array([b_fi[i] for i in idxs]), dtype=torch.long, device=device),
+                        torch.tensor(np.array([b_ori[i] for i in idxs]), dtype=torch.long, device=device),
+                        torch.tensor(pad_cm, dtype=torch.float32, device=device),
+                        torch.tensor(pad_si, dtype=torch.long, device=device),
+                        torch.tensor(pad_ti, dtype=torch.long, device=device),
+                        torch.tensor(pad_mk, dtype=torch.bool, device=device),
                     )
-                    t_act = torch.tensor([b_act[i] for i in idxs], dtype=torch.long)
-                    t_olp = torch.tensor([b_lp[i] for i in idxs], dtype=torch.float32)
-                    t_adv = torch.tensor([adv_arr[i] for i in idxs], dtype=torch.float32)
-                    t_ret = torch.tensor([b_ret[i] for i in idxs], dtype=torch.float32)
-                    t_opp = torch.tensor([b_opp[i] for i in idxs], dtype=torch.long)
-                    t_thr = torch.tensor(np.array([b_thr[i] for i in idxs]), dtype=torch.float32)
+                    t_act = torch.tensor([b_act[i] for i in idxs], dtype=torch.long, device=device)
+                    t_olp = torch.tensor([b_lp[i] for i in idxs], dtype=torch.float32, device=device)
+                    t_adv = torch.tensor([adv_arr[i] for i in idxs], dtype=torch.float32, device=device)
+                    t_ret = torch.tensor([b_ret[i] for i in idxs], dtype=torch.float32, device=device)
+                    t_opp = torch.tensor([b_opp[i] for i in idxs], dtype=torch.long, device=device)
+                    t_thr = torch.tensor(np.array([b_thr[i] for i in idxs]), dtype=torch.float32, device=device)
 
                     dist = torch.distributions.Categorical(logits=logits)
                     new_lp = dist.log_prob(t_act)
@@ -806,7 +810,7 @@ def train_v8(
             )
 
         best_p = Path(checkpoint_dir) / version / "best.pt"
-        best_model, _ = load_checkpoint(best_p, device="cpu")
+        best_model, _ = load_checkpoint(best_p, device=device)
         export_studio_v8(best_model, cards_db, Path(out_studio_path), eval_games, version, Path(log_dir), workers)
     finally:
         for w in workers:

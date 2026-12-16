@@ -1928,8 +1928,9 @@ if __name__ == "__main__":
         from train_v8 import export_studio_v8, train_v8
         cdb, _ = load_catalog_and_decks(Path(a.data_dir))
         if a.export_studio_only:
+            dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             best_p = Path(ckpt_dir) / a.version / "best.pt"
-            m8, _ = load_checkpoint(best_p, device="cpu")
+            m8, _ = load_checkpoint(best_p, device=dev)
             export_studio_v8(m8, cdb, Path(studio_out), n_games=a.eval_games, version=a.version, log_dir=Path(log_dir))
         else:
             train_v8(
