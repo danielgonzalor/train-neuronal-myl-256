@@ -1,0 +1,38 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"MyL Canonical Catalog v2",
+ "type":"object",
+ "required":["schemaVersion","formatId","releaseStatus","source","rulesContract","taxonomy","cards"],
+ "additionalProperties":false,
+ "properties":{
+  "schemaVersion":{"const":"2.0.0"},"formatId":{"type":"string"},"releaseStatus":{"type":"string"},
+  "source":{"type":"object","required":["sha256","cardCount","abilityCount"]},
+  "rulesContract":{"type":"object","required":["phaseVocabulary","zones","eventNames","opRegistry"]},
+  "taxonomy":{"type":"object","required":["version","rules","subraceAndNamePredicatesDistinct","printedNameMatchIndex","nameArchetypeIndex"]},
+  "cards":{"type":"array","items":{"$ref":"#/$defs/card"}}
+ },
+ "$defs":{
+  "card":{"type":"object","required":["id","identity","printed","presentation","rules","sourceShape","extensions"],
+   "additionalProperties":false,"properties":{
+    "id":{"type":"integer"},"printed":{"type":"object"},"presentation":{"type":["object","null"]},
+    "sourceShape":{"type":"array","items":{"type":"string"}},"extensions":{"type":"object"},
+    "identity":{"type":"object","required":["name","cardType","race","expansion","subraces","nameArchetypeTags","assignment"],"properties":{
+     "name":{"type":"string"},"cardType":{"type":"string"},"race":{"type":["string","null"]},
+     "expansion":{"type":["string","null"]},"subraces":{"type":"array","uniqueItems":true,"items":{"type":"string"}},
+     "nameArchetypeTags":{"type":"array","uniqueItems":true,"items":{"type":"string"}},"assignment":{"type":"string"}},"additionalProperties":false},
+    "rules":{"type":"object","required":["abilityState","keywords","playRules","abilities","blockingCodes"],"properties":{
+     "abilityState":{"enum":["defined","intrinsic_only","none","unmapped_text"]},"keywords":{"type":"array"},
+     "playRules":{"type":"object"},"abilities":{"type":"array","items":{"$ref":"#/$defs/ability"}},
+     "blockingCodes":{"type":"array","items":{"type":"string"}},"additionalAbilities":{"type":"array","items":{"type":"object"}}},"additionalProperties":false}
+   }},
+  "ability":{"type":"object","required":["id","kind","decisionMode","timing","program","scopeIndex","aura","sourceShape","sourcePointer"],
+   "additionalProperties":false,"properties":{
+    "id":{"type":["string","null"]},"kind":{"type":["string","null"]},"decisionMode":{"type":"string"},
+    "timing":{"type":"object","required":["event","sourceZones","windows"]},
+    "program":{"type":"object","additionalProperties":false,"required":["timing","decision","guards","costs","effectTree","extensions"],"properties":{
+      "timing":{"type":"object"},"decision":{"type":"object"},"guards":{"type":"object"},"costs":{"type":"object"},"effectTree":{"type":"object"},"extensions":{"type":"object"}}},
+    "scopeIndex":{"type":"array"},"aura":{"type":["object","null"]},"runtimeOverride":{"type":"object"},
+    "sourceShape":{"type":"array","items":{"type":"string"}},"sourcePointer":{"type":"string"}
+  }}
+ }
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+mcp_colab/credentials.json
+mcp_colab/token.json
+logs/
+checkpoints/*.pt
+checkpoints/*/*.pt
+exports/
+*.db
+

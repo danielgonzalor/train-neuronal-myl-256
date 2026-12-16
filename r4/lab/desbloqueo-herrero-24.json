@@ -1,0 +1,34 @@
+{
+  "id": 24,
+  "status": "verified",
+  "question": "¿Herrero original #24 mueve su propia carta a Oro Pagado para generar dos Oros que solo pagan Armas durante el turno?",
+  "sources": [
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2023/09/Documento-de-Preguntas-Frecuentes-MyL-Primer-Bloque-Septiembre-2023.pdf#page=14",
+      "reference": "FAQ oficial Primer Bloque septiembre 2023, p. 14, Herrero/Ogham/Dragones",
+      "finding": "Para generar los Oros de Herrero se paga la propia carta desde la Reserva; no cuenta a la vez como recurso de la compra."
+    },
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §4.6.2 y §6, acción 16 «Generar»",
+      "finding": "El pago antecede a la resolución; los Oros generados son virtuales y se agotan al terminar el turno. La impresión original restringe el gasto a Armas en su activación de Vigilia propia."
+    }
+  ],
+  "test": "test/dios-herrero.test.mjs",
+  "abilities": [
+    {
+      "id": "herrero_generate_gold",
+      "expected": "En Vigilia propia, paga el propio Herrero para generar dos Oros virtuales que solo pagan la jugada de un Arma hasta el fin del turno.",
+      "observed": "Herrero pasa a Oro Pagado antes de la generación. Los dos Oros pagan Espada Larga, no permiten pagar Aliados ni Talismanes y expiran si quedan sin gastar. No hay segunda activación.",
+      "positive": [
+        "Herrero 24 se paga a sí mismo antes de generar dos Oros y permite gastarlos en un Arma"
+      ],
+      "negative": [
+        "Herrero 24 no paga Aliados ni Talismanes y el saldo expira al terminar el turno",
+        "Herrero 24 no se activa dos veces, desde Oro Pagado, fuera de Vigilia propia o sin habilidad"
+      ]
+    }
+  ]
+}

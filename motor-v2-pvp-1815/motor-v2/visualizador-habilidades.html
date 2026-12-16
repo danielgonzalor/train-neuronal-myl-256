@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualizador de Habilidades — Motor v2 (MYL)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192232;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #8fa1bd;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #111827 0%, #0b0f17 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--panel-2); }
+    .tab-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Stages timeline */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .stage-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .stage-card.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .stage-card .num {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stage-card h3 {
+      margin: 4px 0 6px;
+      font-size: 1rem;
+    }
+    .stage-card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .detail-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.4); color: var(--ok); }
+    .pill.warn { border-color: rgba(251, 191, 36, 0.4); color: var(--warn); }
+    .pill.purple { border-color: rgba(167, 139, 250, 0.4); color: var(--accent-2); }
+
+    /* Catalog */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    input[type="search"], select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    input[type="search"] { flex: 1; min-width: 240px; }
+    input[type="search"]:focus, select:focus { border-color: var(--accent); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .item-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-card.unimplemented {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .item-card.unimplemented .item-name {
+      color: var(--warn);
+    }
+    .item-card.unimplemented .item-cat {
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.14);
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-name {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .item-cat {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .item-desc { font-size: 0.84rem; color: var(--muted); margin: 0; }
+    .fields-list {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ok);
+      background: #0d131d;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    /* JSON Builder */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .builder-layout { grid-template-columns: 1fr; }
+    }
+    .form-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .json-panel {
+      background: #0a0e14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .json-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .btn {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    pre {
+      margin: 0;
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #d6e4ff;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .mermaid-box {
+      background: #0d131d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose" });
+    window.__mermaid = mermaid;
+    window.dispatchEvent(new Event("mermaid-ready"));
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Visualizador de Habilidades — Motor v2</h1>
+      <p>Contrato <code>myl.match.v2</code> · Validación de <code>r4/src/engine.ts</code> · Referencia: <a href="../LLM Wiki TCG/COBERTURA-MOTOR-2.md" style="color:var(--accent)">COBERTURA-MOTOR-2.md</a> · <a href="../LLM Wiki TCG/INDICE.md" style="color:var(--accent)">LLM Wiki TCG</a></p>
+    </div>
+    <span class="badge">Motor v2 · R4</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="stages">1. Etapas y Ventanas</button>
+    <button class="tab-btn" data-tab="catalog">2. Catálogo de Habilidades</button>
+    <button class="tab-btn" data-tab="builder">3. Constructor JSON Genérico</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: ETAPAS -->
+    <section id="stages" class="section active">
+      <div class="mermaid-box" id="stagesDiagram"></div>
+      <div class="stages-grid" id="stagesGrid"></div>
+      <div class="detail-box" id="stageDetail"></div>
+    </section>
+
+    <!-- TAB 2: CATALOGO -->
+    <section id="catalog" class="section">
+      <div class="controls">
+        <input type="search" id="searchInput" placeholder="Buscar por nombre, tipo o descripción (ej: draw, onEnterPlay, payGold)..." />
+        <select id="catFilter">
+          <option value="all">Todas las categorías</option>
+          <option value="kind">Tipos de Habilidad (kind)</option>
+          <option value="event">Eventos / Disparadores (event)</option>
+          <option value="effect">Efectos (effect.type)</option>
+          <option value="cost">Costes (costs[].type)</option>
+          <option value="condition">Condiciones (condition.type)</option>
+          <option value="unimplemented">No implementadas en Motor v2 (Wiki)</option>
+        </select>
+      </div>
+      <div class="cards-grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- TAB 3: CONSTRUCTOR JSON -->
+    <section id="builder" class="section">
+      <div class="builder-layout">
+        <div class="form-panel">
+          <div class="field-group">
+            <label for="bKind">Tipo de Habilidad (<code>kind</code>)</label>
+            <select id="bKind">
+              <option value="activated">activated (Activada en ventana)</option>
+              <option value="triggered">triggered (Disparada por evento)</option>
+              <option value="continuous">continuous (Aura / Continua)</option>
+              <option value="resolution">resolution (Resolución de Talismán)</option>
+              <option value="replacement">replacement (Reemplazo)</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="gPhase">
+            <label for="bPhase">Etapa / Ventana (<code>allowedPhases</code>)</label>
+            <select id="bPhase">
+              <option value="Vigilia">Vigilia</option>
+              <option value="GuerraDeTalismanes">GuerraDeTalismanes</option>
+              <option value="Vigilia,GuerraDeTalismanes">Vigilia + GuerraDeTalismanes</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="gEvent" style="display:none;">
+            <label for="bEvent">Evento Disparador (<code>event</code>)</label>
+            <select id="bEvent">
+              <option value="onEnterPlay">onEnterPlay (Al entrar en juego)</option>
+              <option value="onLeavePlay">onLeavePlay (Al salir del juego)</option>
+              <option value="onCardPlayed">onCardPlayed (Al jugar una carta)</option>
+              <option value="onPhaseStart">onPhaseStart (Inicio de Agrupación)</option>
+              <option value="onDeclareAttack">onDeclareAttack (Al declarar ataque)</option>
+              <option value="onDeclareBlock">onDeclareBlock (Al declarar bloqueo)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="bCost">Coste (<code>costs</code>)</label>
+            <select id="bCost">
+              <option value="none">Sin coste</option>
+              <option value="payGold">payGold (Pagar Oro)</option>
+              <option value="banishCard">banishCard (Desterrar carta)</option>
+              <option value="destroyCard">destroyCard (Destruir carta)</option>
+              <option value="millDeck">millDeck (Botar del Castillo)</option>
+              <option value="discardCards">discardCards (Descartar 1 carta)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="bCond">Condición (<code>condition</code>)</label>
+            <select id="bCond">
+              <option value="none">Sin condición</option>
+              <option value="isPlayerTurn">isPlayerTurn (Turno propio/oponente)</option>
+              <option value="cardInZone">cardInZone (Carta en zona)</option>
+              <option value="countCards">countCards (Conteo de cartas)</option>
+              <option value="and">and (Múltiples condiciones)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="bEffect">Efecto Principal (<code>effect</code>)</label>
+            <select id="bEffect">
+              <option value="draw">draw (Robar cartas)</option>
+              <option value="move">move (Mover / Destruir / Desterrar)</option>
+              <option value="modifyStat">modifyStat (Modificar Fuerza)</option>
+              <option value="grantKeyword">grantKeyword (Otorgar habilidad/keyword)</option>
+              <option value="generateGold">generateGold (Generar Oro)</option>
+              <option value="lookTopDeck">lookTopDeck (Mirar tope del Castillo)</option>
+              <option value="choice">choice (Elegir opción)</option>
+              <option value="sequence">sequence (Secuencia de pasos)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="json-panel">
+          <div class="json-toolbar">
+            <span style="font-size:0.82rem;color:var(--muted);">Flujo visual y JSON genérico (<code>rules.abilities[]</code>)</span>
+            <button class="btn" id="copyBtn">Copiar JSON</button>
+          </div>
+          <div class="mermaid-box" id="builderDiagram" style="margin:12px;margin-bottom:0;"></div>
+          <pre id="jsonOutput"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STAGES = [
+      {
+        id: "Agrupacion",
+        name: "Agrupación",
+        desc: "Inicio de turno: se agrupan/despiertan recursos y se disparan efectos de inicio de fase.",
+        legalActions: ["ADVANCE"],
+        abilities: ["triggered (event: onPhaseStart, eventFilter: { phase: 'Agrupacion' })"],
+        notes: "Única fase soportada actualmente para el trigger onPhaseStart."
+      },
+      {
+        id: "Vigilia",
+        name: "Vigilia",
+        desc: "Fase principal: jugar Aliados, Armas, Tótems, Oros, Talismanes y activar habilidades.",
+        legalActions: ["PLAY", "ACTIVATE", "ADVANCE"],
+        abilities: ["activated (allowedPhases: ['Vigilia'])", "triggered (onEnterPlay, onCardPlayed, onLeavePlay)", "continuous"],
+        notes: "Ventana estándar para habilidades activadas en turno propio (onlyOwnTurn: true)."
+      },
+      {
+        id: "GuerraDeTalismanes",
+        name: "Guerra de Talismanes",
+        desc: "Ventana de respuesta con prioridad alternada durante el combate.",
+        legalActions: ["PLAY", "ACTIVATE", "PASS_WAR"],
+        abilities: ["activated (allowedPhases: ['GuerraDeTalismanes'])", "resolution (Talismanes)", "triggered (onCardPlayed)"],
+        notes: "Ambos jugadores pueden responder según prioridad (warPriority) hasta que ambos pasen."
+      },
+      {
+        id: "Ataque",
+        name: "Ataque",
+        desc: "Declaración de atacantes.",
+        legalActions: ["ATTACK", "ADVANCE"],
+        abilities: ["triggered (event: onDeclareAttack)"],
+        notes: "Los Aliados con canAttackThisTurn / haste / canAttackOnEnterPlay pueden atacar al entrar."
+      },
+      {
+        id: "Bloqueo",
+        name: "Bloqueo",
+        desc: "El jugador defensor asigna bloqueadores a los atacantes.",
+        legalActions: ["BLOCK", "ADVANCE"],
+        abilities: ["triggered (event: onDeclareBlock)"],
+        notes: "Dispara habilidades asociadas a la declaración de bloqueo."
+      },
+      {
+        id: "Final",
+        name: "Final",
+        desc: "Cierre de turno: expiran efectos temporales (until: 'endOfTurn') y triggers diferidos.",
+        legalActions: ["ADVANCE"],
+        abilities: ["delayedTrigger (when: onPhaseStart, condition: currentPhase ['Final'])"],
+        notes: "Se limpian modificadores de fuerza, keywords temporales y oro virtual."
+      }
+    ];
+
+    const CATALOG = [
+      // Kinds
+      { cat: "kind", name: "activated", fields: ["id", "kind", "allowedPhases", "activeZones", "onlyOwnTurn", "costs", "condition", "effect", "limit"], desc: "Habilidad activada manualmente por el jugador en Vigilia o GuerraDeTalismanes." },
+      { cat: "kind", name: "triggered", fields: ["id", "kind", "event", "eventFilter", "optional", "condition", "costs", "effect"], desc: "Habilidad disparada automáticamente cuando ocurre un evento del motor." },
+      { cat: "kind", name: "continuous", fields: ["id", "kind", "activeZones", "condition", "effects (modifyStat[])"], desc: "Habilidad continua / aura que modifica estadísticas mientras la carta está activa." },
+      { cat: "kind", name: "resolution", fields: ["id", "kind", "effect", "condition"], desc: "Efecto de resolución directa al jugar un Talismán." },
+      { cat: "kind", name: "replacement", fields: ["id", "kind", "replacesEvent", "optional", "replacementEffect"], desc: "Reemplaza un evento (ej. prevenir destrucción con preventEvent)." },
+
+      // Events
+      { cat: "event", name: "onEnterPlay", fields: ["eventFilter?"], desc: "Se dispara cuando la carta entra al campo de juego." },
+      { cat: "event", name: "onLeavePlay", fields: ["eventFilter?"], desc: "Se dispara cuando la carta sale del campo (destruida, desterrada, etc.)." },
+      { cat: "event", name: "onCardPlayed", fields: ["eventFilter?"], desc: "Se dispara cuando se juega una carta." },
+      { cat: "event", name: "onPhaseStart", fields: ["eventFilter: { phase: 'Agrupacion' }"], desc: "Se dispara al inicio de la fase de Agrupación." },
+      { cat: "event", name: "onDeclareAttack", fields: ["eventFilter?"], desc: "Se dispara al declarar ataque." },
+      { cat: "event", name: "onDeclareBlock", fields: ["eventFilter?"], desc: "Se dispara al declarar bloqueo." },
+
+      // Effects
+      { cat: "effect", name: "draw", fields: ["player", "count"], desc: "Roba N cartas del Castillo." },
+      { cat: "effect", name: "discard", fields: ["player", "count", "random"], desc: "Descarta cartas de la mano." },
+      { cat: "effect", name: "mill", fields: ["player", "count", "to"], desc: "Bota cartas del Castillo al Cementerio u otra zona." },
+      { cat: "effect", name: "move", fields: ["target", "to", "position", "isDestroy", "revealBeforeShuffle", "shortfall", "bindCountAs"], desc: "Mueve cartas entre zonas (incluye destruir o desterrar)." },
+      { cat: "effect", name: "playCard", fields: ["target", "destination", "payCost", "modifications"], desc: "Juega una carta desde una zona hacia el destino indicado." },
+      { cat: "effect", name: "modifyStat", fields: ["target", "stat", "op ('add' | 'set')", "value (0..X o +/-X)", "duration"], desc: "Modifica Fuerza con op 'add' o 'set' (>= 0) y expiración explícita (startOfFinalPhase | endOfTurn)." },
+      { cat: "effect", name: "grantKeyword", fields: ["target", "keyword", "duration"], desc: "Otorga una palabra clave (ej. haste, canAttackThisTurn)." },
+      { cat: "effect", name: "generateGold", fields: ["amount", "temporary", "restriction", "expiresAt"], desc: "Genera oro virtual o temporal." },
+      { cat: "effect", name: "weaponPlayDiscount", fields: ["amount", "query"], desc: "Reduce el coste de jugar Armas." },
+      { cat: "effect", name: "lookTopDeck", fields: ["player", "count", "fromPosition", "revealToAll", "distribution"], desc: "Mira hasta 4 cartas superiores del Castillo y opcionalmente las reordena." },
+      { cat: "effect", name: "searchDeckTop", fields: ["query"], desc: "Busca en el tope del Castillo según filtro." },
+      { cat: "effect", name: "searchDeckEquip", fields: ["query"], desc: "Busca un Arma en el Castillo y la equipa." },
+      { cat: "effect", name: "searchWeaponToHand", fields: ["query"], desc: "Busca un Arma y la lleva a la mano." },
+      { cat: "effect", name: "revealHand", fields: ["player", "then"], desc: "Revela la mano del jugador." },
+      { cat: "effect", name: "gainLinkedControl", fields: ["target", "binding", "destination"], desc: "Gana el control vinculado de un objetivo." },
+      { cat: "effect", name: "restoreLinkedControl", fields: ["binding", "destination"], desc: "Devuelve el control vinculado." },
+      { cat: "effect", name: "annulAbility", fields: ["target", "includeCopies", "duration"], desc: "Anula o silencia habilidades." },
+      { cat: "effect", name: "annulPendingAction", fields: ["target"], desc: "Anula una acción pendiente en la pila." },
+      { cat: "effect", name: "applyPlayerRestriction", fields: ["player", "restriction", "duration"], desc: "Aplica restricción a un jugador." },
+      { cat: "effect", name: "choice", fields: ["options", "optional", "chooser"], desc: "Presenta opciones al jugador." },
+      { cat: "effect", name: "sequence", fields: ["steps"], desc: "Ejecuta una lista ordenada de efectos." },
+      { cat: "effect", name: "if", fields: ["condition", "then", "else"], desc: "Ramificación condicional." },
+      { cat: "effect", name: "noop", fields: [], desc: "Operación nula." },
+
+      // Costs
+      { cat: "cost", name: "payGold", fields: ["amount"], desc: "Paga N oros de la reserva." },
+      { cat: "cost", name: "paySelfGold", fields: [], desc: "Paga usando el propio oro." },
+      { cat: "cost", name: "millDeck", fields: ["count", "to"], desc: "Bota cartas del Castillo como coste." },
+      { cat: "cost", name: "banishCard", fields: ["target"], desc: "Destierra una carta como coste." },
+      { cat: "cost", name: "destroyCard", fields: ["target"], desc: "Destruye una carta como coste." },
+      { cat: "cost", name: "moveCards", fields: ["target", "to", "shuffle"], desc: "Mueve cartas como coste (ej. barajar 2 del cementerio)." },
+      { cat: "cost", name: "discardCards", fields: ["count", "random"], desc: "Descarta 1 carta elegida como coste." },
+
+      // Conditions
+      { cat: "condition", name: "and", fields: ["conditions"], desc: "Todas las subcondiciones deben cumplirse." },
+      { cat: "condition", name: "or", fields: ["conditions"], desc: "Al menos una subcondición debe cumplirse." },
+      { cat: "condition", name: "not", fields: ["condition"], desc: "Niega una condición." },
+      { cat: "condition", name: "cardInZone", fields: ["card", "zones"], desc: "Verifica si self o triggeringCard está en ciertas zonas." },
+      { cat: "condition", name: "cardMatches", fields: ["card", "query"], desc: "Verifica si una carta cumple un query." },
+      { cat: "condition", name: "countCards", fields: ["query", "op", "value"], desc: "Compara la cantidad de cartas que cumplen un query." },
+      { cat: "condition", name: "isPlayerTurn", fields: ["player"], desc: "Verifica si es turno de self u opponent." },
+      { cat: "condition", name: "allControlledAlliesMatch", fields: ["filter"], desc: "Todos los Aliados controlados cumplen el filtro." },
+      { cat: "condition", name: "eventDestinationIn", fields: ["zones"], desc: "La zona destino del evento está en la lista." },
+      { cat: "condition", name: "eventReasonIn", fields: ["reasons"], desc: "La razón del evento (ej. 'destroy')." },
+      { cat: "condition", name: "isSourceController", fields: ["expected"], desc: "Verifica el controlador de la fuente." },
+      { cat: "condition", name: "playerHasRestriction", fields: ["restrictionType"], desc: "Verifica si el jugador tiene una restricción activa." },
+
+      // No implementadas en Motor v2 (descritas en LLM Wiki TCG)
+      { cat: "cost", name: "payVariableGold", fields: ["(Wiki: 2 refs)"], desc: "No en Motor v2: pagar cantidad variable de oro." },
+      { cat: "cost", name: "revealCards", fields: ["(Wiki: 6 refs)"], desc: "No en Motor v2: revelar cartas como coste." },
+      { cat: "effect", name: "addMarker", fields: ["(Wiki: 38 refs)"], desc: "No en Motor v2: agregar marcadores a cartas." },
+      { cat: "effect", name: "addPlayerMarker", fields: ["(Wiki: 7 refs)"], desc: "No en Motor v2: agregar marcadores al jugador." },
+      { cat: "effect", name: "attachCard", fields: ["(Wiki: 5 refs)"], desc: "No en Motor v2: anexar carta." },
+      { cat: "effect", name: "cancelCombatAction", fields: ["(Wiki: 12 refs)"], desc: "No en Motor v2: cancelar acción de combate." },
+      { cat: "effect", name: "clashTopDeck", fields: ["(Wiki: 1 ref)"], desc: "No en Motor v2: choque de tope del Castillo." },
+      { cat: "effect", name: "clearStatModifiers", fields: ["(Wiki: 2 refs)"], desc: "No en Motor v2: limpiar modificadores de fuerza." },
+      { cat: "effect", name: "copyAbility", fields: ["(Wiki: 4 refs)"], desc: "No en Motor v2: copiar habilidad." },
+      { cat: "effect", name: "copyCard", fields: ["(Wiki: 1 ref)"], desc: "No en Motor v2: copiar carta." },
+      { cat: "effect", name: "damageToBanish", fields: ["(Wiki: 2 refs)"], desc: "No en Motor v2: daño envía al Destierro." },
+      { cat: "effect", name: "drawFromBottom", fields: ["(Wiki: 1 ref)"], desc: "No en Motor v2: robar desde el fondo del Castillo." },
+      { cat: "effect", name: "drawUntilHandSize", fields: ["(Wiki: 1 ref)"], desc: "No en Motor v2: robar hasta cierto tamaño de mano." },
+      { cat: "effect", name: "forceBlock", fields: ["(Wiki: 7 refs)"], desc: "No en Motor v2: forzar bloqueo." },
+      { cat: "effect", name: "forcePayAllGold", fields: ["(Wiki: 1 ref)"], desc: "No en Motor v2: forzar pago de todo el oro." },
+      { cat: "effect", name: "gainControl", fields: ["(Wiki: 15 refs)"], desc: "No en Motor v2: ganar control (en Motor v2 solo existe gainLinkedControl)." },
+      { cat: "effect", name: "grantToNextPlayed", fields: ["(Wiki: 3 refs)"], desc: "No en Motor v2: otorgar efecto a la próxima carta jugada." },
+      { cat: "effect", name: "mirrorCombatDamage", fields: ["(Wiki: 2 refs)"], desc: "No en Motor v2: reflejar daño de combate." },
+      { cat: "effect", name: "modifyMillDamage", fields: ["(Wiki: 2 refs)"], desc: "No en Motor v2: modificar daño al Castillo." }
+    ];
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Stages
+    let selectedStage = STAGES[1].id;
+    function renderStages() {
+      const grid = document.getElementById("stagesGrid");
+      grid.innerHTML = STAGES.map((s, idx) => `
+        <div class="stage-card ${s.id === selectedStage ? "selected" : ""}" data-id="${s.id}">
+          <div class="num">Etapa ${idx + 1}</div>
+          <h3>${s.name}</h3>
+          <p>${s.desc}</p>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".stage-card").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedStage = el.dataset.id;
+          renderStages();
+        });
+      });
+
+      const cur = STAGES.find(s => s.id === selectedStage);
+      document.getElementById("stageDetail").innerHTML = `
+        <h2 style="margin-top:0">${cur.name}</h2>
+        <p style="color:var(--muted)">${cur.desc}</p>
+        <div><strong>Acciones legales en esta etapa:</strong></div>
+        <div class="pill-row">${cur.legalActions.map(a => `<span class="pill ok">${a}</span>`).join("")}</div>
+        <div><strong>Habilidades / Triggers que operan aquí:</strong></div>
+        <div class="pill-row">${cur.abilities.map(a => `<span class="pill purple">${a}</span>`).join("")}</div>
+        <div style="font-size:0.85rem;color:var(--warn)">Nota: ${cur.notes}</div>
+      `;
+    }
+    renderStages();
+
+    // Catalog
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const items = CATALOG.filter(item => {
+        if (cat === "unimplemented" && !item.unimplemented) return false;
+        if (cat !== "all" && cat !== "unimplemented" && item.cat !== cat) return false;
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.fields.join(" ").toLowerCase().includes(q);
+      });
+      document.getElementById("catalogGrid").innerHTML = items.map(item => `
+        <div class="item-card ${item.unimplemented ? "unimplemented" : ""}">
+          <div class="item-head">
+            <span class="item-name">${item.name}</span>
+            <span class="item-cat">${item.unimplemented ? "No en Motor v2 · " + item.cat : item.cat}</span>
+          </div>
+          <p class="item-desc">${item.desc}</p>
+          <div class="fields-list">${item.fields.length ? item.fields.join(", ") : "(sin campos extra)"}</div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("searchInput").addEventListener("input", renderCatalog);
+    document.getElementById("catFilter").addEventListener("change", renderCatalog);
+    renderCatalog();
+
+    // JSON Builder
+    const EFFECTS_SAMPLE = {
+      draw: { type: "draw", player: "self", count: 1 },
+      move: { type: "move", target: { mode: "choose", chooser: "self", query: { cardType: "Aliado", controller: "opponent", zones: ["attack", "defense"] }, min: 1, max: 1 }, to: "graveyard", isDestroy: true },
+      modifyStat: { type: "modifyStat", target: { mode: "ref", ref: { type: "self" } }, stat: "strength", op: "set", value: 0, duration: "endOfTurn" },
+      grantKeyword: { type: "grantKeyword", target: { mode: "ref", ref: { type: "self" } }, keyword: "canAttackThisTurn", duration: "endOfTurn" },
+      generateGold: { type: "generateGold", amount: 1, temporary: true, expiresAt: "endOfTurn" },
+      lookTopDeck: { type: "lookTopDeck", player: "self", count: 3, fromPosition: "top", revealToAll: false, distribution: { mode: "reorder", putAt: "top" } },
+      choice: { type: "choice", chooser: "self", optional: true, options: [{ id: "opt_1", effect: { type: "draw", player: "self", count: 1 } }] },
+      sequence: { type: "sequence", steps: [{ type: "draw", player: "self", count: 1 }, { type: "discard", player: "self", count: 1, random: false }] }
+    };
+
+    const COSTS_SAMPLE = {
+      payGold: [{ type: "payGold", amount: 1 }],
+      banishCard: [{ type: "banishCard", target: { mode: "choose", chooser: "self", query: { controller: "self", zones: ["graveyard"] }, min: 1, max: 1 } }],
+      destroyCard: [{ type: "destroyCard", target: { mode: "ref", ref: { type: "self" } } }],
+      millDeck: [{ type: "millDeck", count: 2, to: "graveyard" }],
+      discardCards: [{ type: "discardCards", count: 1, random: false }]
+    };
+
+    const CONDS_SAMPLE = {
+      isPlayerTurn: { type: "isPlayerTurn", player: "self" },
+      cardInZone: { type: "cardInZone", card: { type: "self" }, zones: ["attack", "defense", "support"] },
+      countCards: { type: "countCards", query: { cardType: "Aliado", controller: "self", zones: ["attack", "defense"] }, op: ">=", value: 2 },
+      and: { type: "and", conditions: [{ type: "isPlayerTurn", player: "self" }, { type: "cardInZone", card: { type: "self" }, zones: ["support"] }] }
+    };
+
+    function updateBuilder() {
+      const kind = document.getElementById("bKind").value;
+      const phaseVal = document.getElementById("bPhase").value;
+      const eventVal = document.getElementById("bEvent").value;
+      const costVal = document.getElementById("bCost").value;
+      const condVal = document.getElementById("bCond").value;
+      const effVal = document.getElementById("bEffect").value;
+
+      document.getElementById("gPhase").style.display = kind === "activated" ? "flex" : "none";
+      document.getElementById("gEvent").style.display = kind === "triggered" ? "flex" : "none";
+
+      const ability = {
+        id: "card_custom_ab_0",
+        kind
+      };
+
+      if (kind === "activated") {
+        ability.allowedPhases = phaseVal.split(",");
+        ability.onlyOwnTurn = phaseVal === "Vigilia";
+        ability.activeZones = ["attack", "defense", "support"];
+      } else if (kind === "triggered") {
+        ability.event = eventVal;
+        if (eventVal === "onPhaseStart") {
+          ability.eventFilter = { phase: "Agrupacion" };
+        }
+        ability.optional = true;
+      } else if (kind === "continuous") {
+        ability.activeZones = ["attack", "defense", "support"];
+      } else if (kind === "replacement") {
+        ability.replacesEvent = "onDestroyed";
+        ability.optional = true;
+        ability.replacementEffect = { type: "preventEvent", target: "triggeringEvent" };
+      }
+
+      if (condVal !== "none") {
+        ability.condition = CONDS_SAMPLE[condVal];
+      }
+      if (costVal !== "none" && kind !== "continuous" && kind !== "replacement") {
+        ability.costs = COSTS_SAMPLE[costVal];
+      }
+      if (kind === "continuous") {
+        ability.effects = [EFFECTS_SAMPLE.modifyStat];
+      } else if (kind !== "replacement") {
+        ability.effect = EFFECTS_SAMPLE[effVal];
+      }
+
+      document.getElementById("jsonOutput").textContent = JSON.stringify(ability, null, 2);
+      renderBuilderDiagram(ability);
+    }
+
+    async function renderMermaid(elId, code) {
+      const el = document.getElementById(elId);
+      if (!el || !window.__mermaid) return;
+      try {
+        const { svg } = await window.__mermaid.render(elId + "_svg_" + Math.random().toString(36).slice(2, 7), code);
+        el.innerHTML = svg;
+      } catch (e) {
+        el.innerHTML = `<pre style="color:var(--warn)">${code}</pre>`;
+      }
+    }
+
+    function renderStagesDiagram() {
+      const code = `flowchart LR
+        A["1. Agrupación<br/>(onPhaseStart)"] -->|ADVANCE| B["2. Vigilia<br/>(PLAY / ACTIVATE)"]
+        B -->|ADVANCE| C["3. Guerra de Talismanes<br/>(PLAY / ACTIVATE / PASS_WAR)"]
+        C -->|Ambos pasan| D["4. Ataque<br/>(ATTACK / onDeclareAttack)"]
+        D -->|ADVANCE| E["5. Bloqueo<br/>(BLOCK / onDeclareBlock)"]
+        E -->|ADVANCE| F["6. Final<br/>(expira endOfTurn)"]`;
+      renderMermaid("stagesDiagram", code);
+    }
+
+    function renderBuilderDiagram(ab) {
+      const triggerNode = ab.kind === "activated"
+        ? `Ventana: ${ab.allowedPhases.join(" / ")}`
+        : ab.kind === "triggered"
+        ? `Evento: ${ab.event}`
+        : ab.kind === "replacement"
+        ? `Reemplaza: ${ab.replacesEvent}`
+        : `Tipo: ${ab.kind}`;
+      const condNode = ab.condition ? `Condición: ${ab.condition.type}` : "Sin condición";
+      const costNode = ab.costs?.length ? `Coste: ${ab.costs[0].type}` : "Sin coste";
+      const effNode = ab.effect ? `Efecto: ${ab.effect.type}` : ab.effects ? `Efectos: ${ab.effects.map(e => e.type).join(", ")}` : `Acción: ${ab.replacementEffect?.type}`;
+      const code = `flowchart LR
+        K["${ab.kind}"] --> T["${triggerNode}"]
+        T --> C["${condNode}"]
+        C --> P["${costNode}"]
+        P --> E["${effNode}"]`;
+      renderMermaid("builderDiagram", code);
+    }
+
+    window.addEventListener("mermaid-ready", () => {
+      renderStagesDiagram();
+      updateBuilder();
+    });
+
+    ["bKind", "bPhase", "bEvent", "bCost", "bCond", "bEffect"].forEach(id => {
+      document.getElementById(id).addEventListener("change", updateBuilder);
+    });
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(document.getElementById("jsonOutput").textContent);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "¡Copiado!";
+      setTimeout(() => (btn.textContent = "Copiar JSON"), 1400);
+    });
+    updateBuilder();
+  </script>
+</body>
+</html>

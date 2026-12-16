@@ -1,0 +1,32 @@
+{
+  "version": "v0.0.6",
+  "epoch": 25,
+  "model_class": "RedNeuronalCompetitivaV5",
+  "activation": "gelu",
+  "architecture": {
+    "input_dim": 148,
+    "hidden_dim": 256,
+    "num_layers": 3,
+    "output_dim": 27
+  },
+  "metrics": {
+    "timestamp": "2026-12-16T00:59:28.366494+00:00",
+    "version": "v0.0.6",
+    "epoch": 25,
+    "games": 32,
+    "win_rate": 0.5625,
+    "avg_reward": 22.2844,
+    "policy_loss": -0.005755,
+    "value_loss": 76.329709,
+    "entropy": 0.506256,
+    "win_rate_vs_v005": 0.4375,
+    "lr": 5e-05,
+    "cards_played": 254,
+    "abilities_activated": 126,
+    "abilities_triggered": 65,
+    "gold_decisions": 146,
+    "allies_destroyed": 213
+  },
+  "pt_file": "v0.0.6.pt",
+  "updated_at": "2026-12-16T00:59:28.370716+00:00"
+}

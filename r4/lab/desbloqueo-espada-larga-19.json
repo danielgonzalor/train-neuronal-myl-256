@@ -1,0 +1,44 @@
+{
+  "id": 19,
+  "status": "verified",
+  "question": "¿Espada Larga #19 aplica +1 solo al portador y roba exactamente dos al ser cargada, sin repetir el robo al perder el portador?",
+  "sources": [
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.2.2, 4.4.2, 4.5.3 y §6, pp. 38–40 (Buscar, Cargar y Robar)",
+      "finding": "El Arma se asocia a un portador y no transfiere su bonus a otro. Toda búsqueda de Castillo iniciada termina en barajada aunque falle, y se muestra solo la carta encontrada con el filtro exigido."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2026/05/FAQ-General-MYL_ligero.pdf#page=18",
+      "reference": "FAQ Primer Bloque 2026, p. 18, Gaheris y Capa de Invisibilidad",
+      "finding": "En la rama donde se carga el Arma en el único portador válido, este entra y su disparo de robo se resuelve antes de que Capa retire a ambos."
+    }
+  ],
+  "test": "test/dios-armas-base.test.mjs",
+  "abilities": [
+    {
+      "id": "card_19_weapon_stat_buff",
+      "expected": "El portador recibe +1 mientras está equipada; el resto no obtiene bono.",
+      "observed": "El portador sube de fuerza 2 a 3, el aliado sin Arma permanece en 2 y el vínculo desaparece al salir del juego.",
+      "positive": [
+        "Espada Larga 19 se juega eligiendo portador, cobra el coste y dispara su robo al cargarse"
+      ],
+      "negative": [
+        "Espada Larga 19 no vuelve a robar al salir y su aura no pasa a otro Aliado"
+      ]
+    },
+    {
+      "id": "card_19_ab_0",
+      "expected": "Al quedar cargada se roban dos de forma obligatoria; no dispara por salir.",
+      "observed": "Entrada posterior al pago y al equipamiento, dos robos sin decisión; no hay robo al retirarla con su portador.",
+      "positive": [
+        "Espada Larga 19 se juega eligiendo portador, cobra el coste y dispara su robo al cargarse"
+      ],
+      "negative": [
+        "Espada Larga 19 no vuelve a robar al salir y su aura no pasa a otro Aliado"
+      ]
+    }
+  ]
+}

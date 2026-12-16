@@ -1,0 +1,37 @@
+{
+  "id": 6,
+  "status": "rule_gap",
+  "question": "Si Saladino ya está en juego al empezar tu Vigilia, o entra con la Vigilia empezada, ¿en qué instante se generan los 2 Oros y cuántas veces puede hacerlo ese turno?",
+  "sources": [
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.2.5 (p. 12), 4.6.1.1 (p. 19), 4.6.3–4.6.4 (p. 20), y 6 acción 16 (p. 40)",
+      "finding": "Los Oros generados son virtuales y duran el turno. El DAR distingue activaciones y disparos y remite los límites a la impresión o coste; no precisa la frecuencia de esta frase sin coste ni marcador temporal exacto."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "FAQ oficial Primer Bloque abril 2024, PDF enlazado de 143 páginas",
+      "finding": "La búsqueda de Saladino no dio coincidencias en el documento; no se encontró una decisión sobre la activación múltiple o la entrada a mitad de la Vigilia."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2026/05/FAQ-General-MYL_ligero.pdf",
+      "reference": "FAQ oficial Primer Bloque mayo 2026, 37 páginas; contraste adicional con FAQ septiembre 2023 y Oráculos Toolkit 2026/Raciales 2026/Lootbox 2025",
+      "finding": "No se encontró una errata o resolución de la ventana de Saladino. No extrapolar los límites expresos de otras impresiones ni las restricciones de Oro que requieren coste."
+    }
+  ],
+  "engineLimitation": "El motor exige ventana y vencimiento revisados. El dato migrado impone una activación elegida por turno, pero esa frecuencia no consta en la imagen original 242–300; habilitarlo como interpretación oficial introduciría una regla no confirmada.",
+  "nextStep": "Solicitar fallo oficial: ¿se genera al iniciar la Vigilia o se elige el momento, es obligatorio, se repite y cuenta cuando entra durante la misma Vigilia? Con el fallo, codificar el disparador o activación correspondiente, expiración endOfTurn y pruebas de entrada tardía, repetición, turno rival y gasto; separar Carta Única de la restricción de copias en mesa (DAR §4.13).",
+  "evidence": [
+    "Impresión original #6, arte 242–300: la línea dice que genera 2 Oros en tu Vigilia; no indica inicio, número de activaciones ni coste.",
+    "CompileCatalog en laboratorio devuelve VIRTUAL_GOLD_TEXT_REVIEW_REQUIRED y UNSUPPORTED_GOLD_GENERATION para card_6_ab_0. No se fuerza la simulación."
+  ],
+  "ruling": "ambiguo",
+  "darReason": "El §4.6.1.1 indica que, sin límite explícito, una activada puede repetirse mientras se pague el coste; Saladino no tiene coste indicado ni el texto identifica sin duda una activación. Los §§4.6.3 y 4.6.4 no fijan si «en tu Vigilia» equivale a un disparo al comienzo o a una ventana de uso. El §6 acción 16 solo zanja la duración del recurso. Ninguno de los documentos complementarios consultados resuelve qué ocurre si entra con la Vigilia ya iniciada.",
+  "interpretations": [
+    "Generación automática al comenzar cada Vigilia propia; si entra después, espera a la próxima.",
+    "Generación declarada dentro de la Vigilia propia, incluso si acaba de entrar; la frecuencia requiere un fallo adicional."
+  ]
+}

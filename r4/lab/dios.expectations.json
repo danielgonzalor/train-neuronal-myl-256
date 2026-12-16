@@ -1,0 +1,393 @@
+{
+  "esna_roba_antes_de_que_zagreus_anule_nival": {
+    "ordered": [
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "esna"
+      },
+      {
+        "type": "PLAY_COUNTERED",
+        "card": "nival"
+      }
+    ],
+    "absent": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "nival",
+        "to": "defense"
+      }
+    ]
+  },
+  "qadesh_encadenado": {
+    "ordered": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "kamose",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "MOVE_PREVENTED",
+        "card": "aliado",
+        "reason": "destroy"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "kamose-segundo",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "MOVE_PREVENTED",
+        "card": "otro",
+        "reason": "destroy"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "tercero",
+        "to": "graveyard",
+        "reason": "destroy"
+      }
+    ],
+    "absent": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "aliado",
+        "to": "graveyard",
+        "reason": "destroy"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "otro",
+        "to": "graveyard",
+        "reason": "destroy"
+      }
+    ]
+  },
+  "felipe_capa": {
+    "ordered": [
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "felipe",
+        "timing": "onEnterPlay"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "p2-g0",
+        "to": "graveyard",
+        "reason": "destroy"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "felipe",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "p2-g3",
+        "to": "graveyard",
+        "reason": "destroy"
+      }
+    ],
+    "absent": []
+  },
+  "haquika_morgana_capa": {
+    "ordered": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "morgana",
+        "to": "defense",
+        "reason": "gain_control",
+        "controllerAfter": "p1"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "haquika",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "morgana",
+        "to": "defense",
+        "reason": "restore_linked_control",
+        "controllerAfter": "p2"
+      }
+    ],
+    "absent": []
+  },
+  "oro_virtual_arcas": {
+    "ordered": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "arcas",
+        "to": "graveyard",
+        "reason": "destroy"
+      },
+      {
+        "type": "VIRTUAL_GOLD_GENERATED",
+        "player": "p2",
+        "amount": 2,
+        "source": "arcas"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "grito",
+        "to": "graveyard",
+        "reason": "spell_resolved"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "p1-mazo-0",
+        "to": "graveyard",
+        "reason": "mill"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "p1-mazo-1",
+        "to": "graveyard",
+        "reason": "mill"
+      }
+    ],
+    "absent": []
+  },
+  "nudo_desactiva_y_aqueloo_objetivo_antes_del_coste": {
+    "ordered": [
+      {
+        "type": "ABILITY_SILENCED",
+        "card": "nudo"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "coste",
+        "to": "banish",
+        "reason": "cost"
+      },
+      {
+        "type": "ABILITY_ACTIVATED",
+        "card": "aque",
+        "ability": "aqueloo_banish_to_shuffle_gy"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "recuperar",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "DECK_SHUFFLED",
+        "player": "p1"
+      }
+    ],
+    "absent": []
+  },
+  "sir_erec_dos_caballeros": {
+    "ordered": [
+      {
+        "type": "ATTACK_DECLARED",
+        "card": "erec"
+      },
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "erec",
+        "timing": "onDeclareAttack"
+      },
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "knight-0",
+        "defId": 1005
+      },
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "knight-1",
+        "defId": 1005
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "knight-0",
+        "to": "deck"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "knight-1",
+        "to": "deck"
+      },
+      {
+        "type": "DECK_SHUFFLED",
+        "player": "p1"
+      }
+    ],
+    "absent": [
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "erec",
+        "timing": "onEnterPlay"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "rival-knight",
+        "to": "deck"
+      },
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "castle-hidden"
+      }
+    ]
+  },
+  "gaheris_capa_otro_aliado": {
+    "ordered": [
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "gaheris",
+        "timing": "onEnterPlay"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "gaheris",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "WEAPON_EQUIPPED",
+        "card": "sword-secret",
+        "target": "friend"
+      },
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "sword-secret",
+        "timing": "onEnterPlay"
+      }
+    ],
+    "absent": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "sword-secret",
+        "to": "deck",
+        "reason": "shuffle"
+      }
+    ]
+  },
+  "gaheris_capa_solo": {
+    "ordered": [
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "gaheris",
+        "timing": "onEnterPlay"
+      },
+      {
+        "type": "WEAPON_EQUIPPED",
+        "card": "sword-secret",
+        "target": "gaheris"
+      },
+      {
+        "type": "ABILITY_TRIGGERED",
+        "card": "sword-secret",
+        "timing": "onEnterPlay"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "gaheris",
+        "to": "deck",
+        "reason": "shuffle"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "sword-secret",
+        "to": "deck",
+        "reason": "shuffle"
+      }
+    ],
+    "absent": []
+  },
+  "cultistas_mano_rival": {
+    "ordered": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "culto",
+        "to": "graveyard"
+      },
+      {
+        "type": "COST_PAID",
+        "source": "culto"
+      },
+      {
+        "type": "HIDDEN_ZONE_CHANGE",
+        "owner": "p2",
+        "from": "hand",
+        "to": "deck"
+      },
+      {
+        "type": "DECK_SHUFFLED",
+        "player": "p2"
+      }
+    ],
+    "absent": [
+      {
+        "type": "ZONE_CHANGED",
+        "card": "rival-talisman",
+        "to": "deck"
+      }
+    ]
+  },
+  "kilgharrah_arturo": {
+    "ordered": [
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "grave-0"
+      },
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "grave-1"
+      },
+      {
+        "type": "DECK_SHUFFLED",
+        "player": "p1"
+      },
+      {
+        "type": "COST_PAID",
+        "source": "dragon"
+      },
+      {
+        "type": "ABILITY_ACTIVATED",
+        "card": "dragon",
+        "ability": "kilgharrah_draw"
+      },
+      {
+        "type": "CARD_PLAYED",
+        "card": "arturo"
+      },
+      {
+        "type": "ACTIVATION_CANCELLED",
+        "card": "dragon",
+        "ability": "kilgharrah_draw"
+      },
+      {
+        "type": "GRAVEYARD_CARD_REVEALED",
+        "card": "rival-grave"
+      },
+      {
+        "type": "DECK_SHUFFLED",
+        "player": "p2"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "card": "arturo",
+        "to": "graveyard"
+      }
+    ],
+    "absent": [
+      {
+        "type": "HIDDEN_ZONE_CHANGE",
+        "owner": "p1",
+        "from": "deck",
+        "to": "hand"
+      },
+      {
+        "type": "ZONE_CHANGED",
+        "from": "deck",
+        "to": "hand"
+      }
+    ]
+  }
+}

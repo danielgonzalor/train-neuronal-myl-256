@@ -1,0 +1,133 @@
+{
+  "id": "felipe_capa",
+  "seed": 1193,
+  "cards": [
+    1193,
+    29,
+    1178,
+    1179,
+    1180,
+    1181,
+    1182,
+    1183,
+    1184,
+    1185
+  ],
+  "postEntryCapeDemo": true,
+  "instances": [
+    {
+      "id": "felipe",
+      "defId": 1193,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "capa",
+      "defId": 29,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-g0",
+      "defId": 1178,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g1",
+      "defId": 1179,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g2",
+      "defId": 1180,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g3",
+      "defId": 1181,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-g0",
+      "defId": 1182,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g1",
+      "defId": 1183,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g2",
+      "defId": 1184,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g3",
+      "defId": 1185,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-castle-seed",
+      "defId": 1178,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-castle-seed",
+      "defId": 1179,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "felipe"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p2-g0"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "capa"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p2-g3"
+      }
+    }
+  ]
+}

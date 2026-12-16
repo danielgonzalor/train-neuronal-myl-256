@@ -1,0 +1,40 @@
+{
+  "id": 21,
+  "status": "verified",
+  "question": "¿Milano Rojo #21 se destierra desde su Reserva tras elegir objetivos propios y los baraja como efecto, con una barajada y sin filtrar el Castillo?",
+  "sources": [
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.6.2–3, pp. 19–20",
+      "finding": "Seleccionar objetivos precede al pago; las activadas sin turno exclusivo funcionan en Vigilia propia y Guerra con prioridad de ambos turnos."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2026/05/FAQ-General-MYL_ligero.pdf#page=27",
+      "reference": "FAQ Primer Bloque mayo 2026, pp. 5, 15 y 27",
+      "finding": "La barajada como efecto de cantidad fija admite las disponibles, salvo texto o fallo específico, y se muestran al rival. Se infiere que aplica al efecto de Milano porque su coste es desterrarse, no barajar. Nudo impide barajar desde Cementerio."
+    },
+    {
+      "kind": "IMPRESION",
+      "url": "https://blog.myl.cl/nuevo-leyendas-primer-bloque-version-3-0/",
+      "reference": "Milano Rojo de Espada Sagrada, carta original #21 en el catálogo; publicación oficial confirma la reedición",
+      "finding": "El ejemplar de Espada Sagrada limita la activación a Reserva y pide desterrarlo como coste para barajar dos del Cementerio propio."
+    }
+  ],
+  "test": "test/dios-milano.test.mjs",
+  "abilities": [
+    {
+      "id": "card_21_ab_0",
+      "expected": "Con hasta dos objetivos disponibles pero al menos uno, selecciona antes de desterrarse; se muestran y barajan una sola vez. Solo en Reserva y ventana con prioridad.",
+      "observed": "La primera elección no paga; la segunda distinta destierra y baraja. Con solo una elegible se baraja esa. Con cero, bajo Nudo, sin prioridad o fuera de Reserva no se paga nada.",
+      "positive": [
+        "Milano 21 elige dos cartas propias distintas antes de pagar y las muestra antes de una sola barajada",
+        "Milano 21 puede barajar la única carta disponible en Guerra del rival con prioridad"
+      ],
+      "negative": [
+        "Milano 21 no paga fuera de Reserva, sin objetivo, sin prioridad o con Nudo de Isis"
+      ]
+    }
+  ]
+}

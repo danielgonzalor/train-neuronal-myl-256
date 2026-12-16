@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "myl-deck-training-v1",
+  "id": "faerie_espada_sagrada",
+  "name": "Faerie — Espada Sagrada",
+  "total": 50,
+  "source": "server/room-decks.json",
+  "status": "inventario_sin_validar",
+  "unmapped": 6,
+  "blocked": 21,
+  "entries": [
+    {
+      "cardId": 414,
+      "quantity": 1
+    },
+    {
+      "cardId": 409,
+      "quantity": 1
+    },
+    {
+      "cardId": 2431,
+      "quantity": 2
+    },
+    {
+      "cardId": 2446,
+      "quantity": 2
+    },
+    {
+      "cardId": 2420,
+      "quantity": 2
+    },
+    {
+      "cardId": 125,
+      "quantity": 2
+    },
+    {
+      "cardId": 408,
+      "quantity": 2
+    },
+    {
+      "cardId": 410,
+      "quantity": 3
+    },
+    {
+      "cardId": 761,
+      "quantity": 3
+    },
+    {
+      "cardId": 534,
+      "quantity": 3
+    },
+    {
+      "cardId": 736,
+      "quantity": 1
+    },
+    {
+      "cardId": 329,
+      "quantity": 1
+    },
+    {
+      "cardId": 30,
+      "quantity": 1
+    },
+    {
+      "cardId": 42,
+      "quantity": 1
+    },
+    {
+      "cardId": 34,
+      "quantity": 1
+    },
+    {
+      "cardId": 29,
+      "quantity": 2
+    },
+    {
+      "cardId": 35,
+      "quantity": 2
+    },
+    {
+      "cardId": 26,
+      "quantity": 1
+    },
+    {
+      "cardId": 83,
+      "quantity": 1
+    },
+    {
+      "cardId": 135,
+      "quantity": 2
+    },
+    {
+      "cardId": 28,
+      "quantity": 2
+    },
+    {
+      "cardId": 2458,
+      "quantity": 2
+    },
+    {
+      "cardId": 6284,
+      "quantity": 3
+    }
+  ]
+}

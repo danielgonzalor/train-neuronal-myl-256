@@ -1,0 +1,44 @@
+{
+  "id": 20,
+  "status": "verified",
+  "question": "¿Corona de Arturo #20 protege a los Oros de ambos jugadores con dos Aliados controlados, y puede desterrarse desde el Cementerio para robar uno?",
+  "sources": [
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.3.3, 4.4.1, 4.6.2, 4.6.3 y 4.6.5",
+      "finding": "Oro Pagado sigue en juego; una continua funciona donde la fuente siga en juego salvo condición más estrecha. Se paga la activada antes del efecto. Se activa en Vigilia propia o Guerra de Talismanes de cualquiera con prioridad salvo restricción impresa."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2023/09/Documento-de-Preguntas-Frecuentes-MyL-Primer-Bloque-Septiembre-2023.pdf#page=58",
+      "reference": "FAQ oficial Primer Bloque septiembre 2023, p. 58",
+      "finding": "Ilustra la impresión #20 y confirma que la protección depende de que su controlador tenga dos Aliados al verificarse el efecto."
+    }
+  ],
+  "test": "test/dios-corona.test.mjs",
+  "abilities": [
+    {
+      "id": "card_20_ab_0",
+      "expected": "Con dos Aliados controlados los Oros de ambos jugadores son indestructibles, también si la fuente está en Oro Pagado. No se protege a los Aliados.",
+      "observed": "Rayos destruye a los Aliados, pero no a los Oros mientras se cumple la condición en el chequeo de la destrucción simultánea. Sin dos Aliados, con silencio o sin fuente en juego, destruye los Oros.",
+      "positive": [
+        "Corona 20 protege los Oros de ambos jugadores desde Reserva y Oro Pagado"
+      ],
+      "negative": [
+        "Corona 20 no protege si faltan Aliados, está silenciada o está fuera de juego"
+      ]
+    },
+    {
+      "id": "card_20_ab_1",
+      "expected": "Destierra esta copia desde Cementerio como coste antes de robar una. Es opcional en Vigilia propia y Guerra con prioridad.",
+      "observed": "La copia sale a Destierro antes del robo. Funciona en ambos turnos de Guerra con prioridad. Se rechaza si no queda la carta en Cementerio, si es Vigilia ajena o no hay prioridad.",
+      "positive": [
+        "Corona 20 se destierra antes de robar en Vigilia propia y Guerra con prioridad"
+      ],
+      "negative": [
+        "Corona 20 no roba en Vigilia ajena ni fuera de Cementerio ni sin prioridad"
+      ]
+    }
+  ]
+}

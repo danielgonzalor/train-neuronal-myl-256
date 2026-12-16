@@ -1,0 +1,66 @@
+{
+  "id": "cultistas_mano_rival",
+  "cards": [
+    10,
+    455,
+    1,
+    447
+  ],
+  "seed": 77,
+  "turn": "p1",
+  "phase": "VIGIL",
+  "instances": [
+    {
+      "id": "culto",
+      "defId": 10,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "own-secret",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "rival-deck",
+      "defId": 1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "rival-talisman",
+      "defId": 447,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    },
+    {
+      "id": "rival-ally",
+      "defId": 1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "culto",
+        "ability": "cultistas_del_dragon_shuffle_hand"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "rival-ally"
+      }
+    }
+  ]
+}

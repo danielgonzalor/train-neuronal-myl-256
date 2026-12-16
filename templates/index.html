@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyL 256 — Telemetría Neuronal en Vivo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --border: #243052;
+      --text: #e6ecff;
+      --muted: #8ea0c8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    h1, h2, h3 { margin: 0 0 12px 0; font-weight: 600; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .badge { background: #1e293b; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--green); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .metric-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-val { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    svg { width: 100%; height: 220px; background: #0d1426; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; background: #1e293b; }
+    .pill.ally_destroyed { color: var(--red); }
+    .pill.gold_decision { color: var(--amber); }
+    .pill.card_played { color: var(--accent); }
+    .pill.ability_activated, .pill.ability_triggered { color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>RedNeuronalCompetitiva (1024 → 256×3 → 12)</h1>
+      <div style="color: var(--muted); font-size: 14px;">Mitos y Leyendas — Monitor SSR + SSE en vivo</div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="/replay" style="color: var(--accent); text-decoration:none; border:1px solid var(--border); padding:6px 12px; border-radius:999px; font-size:13px;">▶ Visualizador de Partidas</a>
+      <div class="badge" id="sse-status">● Conectando SSE...</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">Épocas registradas</div>
+      <div class="metric-val" id="m-epochs">{{ summary.total_epochs }}</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Win Rate (última)</div>
+      <div class="metric-val" id="m-winrate">
+        {% if summary.latest_epoch %}{{ "%.1f%%"|format(summary.latest_epoch.win_rate * 100) }}{% else %}—{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Policy Loss (última)</div>
+      <div class="metric-val" id="m-loss">
+        {% if summary.latest_epoch %}{{ "%.4f"|format(summary.latest_epoch.policy_loss) }}{% else %}—{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Versión activa</div>
+      <div class="metric-val" id="m-version" style="font-size: 20px;">
+        {% if summary.latest_epoch %}{{ summary.latest_epoch.version }}{% else %}—{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <h3>Win Rate por Época (SVG en vivo)</h3>
+      <svg id="svg-winrate" viewBox="0 0 500 200"></svg>
+    </div>
+    <div class="card">
+      <h3>Policy Loss por Época (SVG en vivo)</h3>
+      <svg id="svg-loss" viewBox="0 0 500 200"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Eventos recientes (Cartas, Habilidades, Oro, Destrucción de Aliados)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Época/Turno</th>
+          <th>Tipo</th>
+          <th>Fase</th>
+          <th>Dueño</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody id="events-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const initialData = {{ summary | tojson }};
+
+    function renderLineSvg(svgId, values, color, minVal, maxVal) {
+      const svg = document.getElementById(svgId);
+      const w = 500, h = 200, pad = 24;
+      if (!values || values.length === 0) {
+        svg.innerHTML = `<text x="250" y="105" fill="#8ea0c8" font-size="13" text-anchor="middle">Sin datos de épocas aún</text>`;
+        return;
+      }
+      const lo = minVal !== null ? minVal : Math.min(...values);
+      const hi = maxVal !== null ? maxVal : Math.max(...values);
+      const span = (hi - lo) || 1;
+      const pts = values.map((v, i) => {
+        const x = values.length === 1 ? w / 2 : pad + (i / (values.length - 1)) * (w - 2 * pad);
+        const y = h - pad - ((v - lo) / span) * (h - 2 * pad);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const circles = values.map((v, i) => {
+        const [x, y] = pts[i].split(',');
+        return `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}" />`;
+      }).join('');
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#243052" stroke-width="1"/>
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" stroke="#243052" stroke-width="1"/>
+        <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts.join(' ')}" />
+        ${circles}
+        <text x="${pad}" y="16" fill="#8ea0c8" font-size="11">max: ${hi.toFixed(3)}</text>
+        <text x="${w-pad}" y="16" fill="#8ea0c8" font-size="11" text-anchor="end">último: ${values[values.length-1].toFixed(3)}</text>
+      `;
+    }
+
+    function formatDetail(ev) {
+      if (ev.event_type === 'card_played') return `${ev.card_name} (${ev.card_type}, coste ${ev.cost})`;
+      if (ev.event_type === 'ability_activated' || ev.event_type === 'ability_triggered') return `${ev.card_name} [${ev.mode}]`;
+      if (ev.event_type === 'gold_decision') return `${ev.decision} (disp=${ev.gold_available}, gastado=${ev.gold_spent})`;
+      if (ev.event_type === 'ally_destroyed') return `${ev.destroyed_ally} destruido por ${ev.source_card} (${ev.cause})`;
+      return JSON.stringify(ev);
+    }
+
+    function render(data) {
+      document.getElementById('m-epochs').textContent = data.total_epochs ?? 0;
+      if (data.latest_epoch) {
+        document.getElementById('m-winrate').textContent = (data.latest_epoch.win_rate * 100).toFixed(1) + '%';
+        document.getElementById('m-loss').textContent = Number(data.latest_epoch.policy_loss).toFixed(4);
+        document.getElementById('m-version').textContent = data.latest_epoch.version;
+      }
+      const epochs = data.epochs || [];
+      renderLineSvg('svg-winrate', epochs.map(e => e.win_rate), '#34d399', 0, 1);
+      renderLineSvg('svg-loss', epochs.map(e => e.policy_loss), '#38bdf8', null, null);
+
+      const tbody = document.getElementById('events-body');
+      tbody.innerHTML = (data.recent_events || []).slice(0, 15).map(ev => `
+        <tr>
+          <td>E${ev.epoch} · T${ev.turn}</td>
+          <td><span class="pill ${ev.event_type}">${ev.event_type}</span></td>
+          <td>${ev.phase || '-'}</td>
+          <td>${ev.owner || '-'}</td>
+          <td>${formatDetail(ev)}</td>
+        </tr>
+      `).join('');
+    }
+
+    render(initialData);
+
+    const evtSource = new EventSource('/stream');
+    evtSource.onopen = () => {
+      document.getElementById('sse-status').textContent = '● SSE en vivo';
+    };
+    evtSource.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        render(data);
+      } catch (_) {}
+    };
+    evtSource.onerror = () => {
+      document.getElementById('sse-status').textContent = '○ Reconectando SSE...';
+    };
+  </script>
+</body>
+</html>

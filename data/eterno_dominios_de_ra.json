@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "myl-deck-training-v1",
+  "id": "eterno_dominios_de_ra",
+  "name": "Eterno — Dominios de Ra",
+  "total": 50,
+  "source": "server/room-decks.json",
+  "status": "inventario_sin_validar",
+  "unmapped": 7,
+  "blocked": 31,
+  "entries": [
+    {
+      "cardId": 813,
+      "quantity": 1
+    },
+    {
+      "cardId": 501,
+      "quantity": 1
+    },
+    {
+      "cardId": 2166,
+      "quantity": 1
+    },
+    {
+      "cardId": 498,
+      "quantity": 1
+    },
+    {
+      "cardId": 495,
+      "quantity": 1
+    },
+    {
+      "cardId": 2287,
+      "quantity": 1
+    },
+    {
+      "cardId": 509,
+      "quantity": 1
+    },
+    {
+      "cardId": 504,
+      "quantity": 1
+    },
+    {
+      "cardId": 548,
+      "quantity": 1
+    },
+    {
+      "cardId": 45,
+      "quantity": 1
+    },
+    {
+      "cardId": 2298,
+      "quantity": 1
+    },
+    {
+      "cardId": 497,
+      "quantity": 1
+    },
+    {
+      "cardId": 2267,
+      "quantity": 2
+    },
+    {
+      "cardId": 476,
+      "quantity": 2
+    },
+    {
+      "cardId": 448,
+      "quantity": 1
+    },
+    {
+      "cardId": 445,
+      "quantity": 1
+    },
+    {
+      "cardId": 1999,
+      "quantity": 1
+    },
+    {
+      "cardId": 573,
+      "quantity": 1
+    },
+    {
+      "cardId": 444,
+      "quantity": 2
+    },
+    {
+      "cardId": 446,
+      "quantity": 2
+    },
+    {
+      "cardId": 647,
+      "quantity": 1
+    },
+    {
+      "cardId": 718,
+      "quantity": 1
+    },
+    {
+      "cardId": 481,
+      "quantity": 1
+    },
+    {
+      "cardId": 482,
+      "quantity": 2
+    },
+    {
+      "cardId": 437,
+      "quantity": 1
+    },
+    {
+      "cardId": 439,
+      "quantity": 1
+    },
+    {
+      "cardId": 502,
+      "quantity": 1
+    },
+    {
+      "cardId": 478,
+      "quantity": 1
+    },
+    {
+      "cardId": 434,
+      "quantity": 2
+    },
+    {
+      "cardId": 473,
+      "quantity": 2
+    },
+    {
+      "cardId": 436,
+      "quantity": 2
+    },
+    {
+      "cardId": 438,
+      "quantity": 2
+    },
+    {
+      "cardId": 40,
+      "quantity": 1
+    }
+  ]
+}

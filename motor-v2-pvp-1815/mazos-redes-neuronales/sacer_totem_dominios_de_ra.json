@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "myl-deck-training-v1",
+  "id": "sacer_totem_dominios_de_ra",
+  "name": "Sacer Totem — Dominios de Ra",
+  "total": 50,
+  "source": "server/room-decks.json",
+  "status": "inventario_sin_validar",
+  "unmapped": 0,
+  "blocked": 24,
+  "entries": [
+    {
+      "cardId": 1986,
+      "quantity": 2
+    },
+    {
+      "cardId": 2197,
+      "quantity": 3
+    },
+    {
+      "cardId": 488,
+      "quantity": 1
+    },
+    {
+      "cardId": 486,
+      "quantity": 2
+    },
+    {
+      "cardId": 487,
+      "quantity": 2
+    },
+    {
+      "cardId": 1983,
+      "quantity": 1
+    },
+    {
+      "cardId": 2157,
+      "quantity": 2
+    },
+    {
+      "cardId": 583,
+      "quantity": 2
+    },
+    {
+      "cardId": 489,
+      "quantity": 1
+    },
+    {
+      "cardId": 574,
+      "quantity": 1
+    },
+    {
+      "cardId": 467,
+      "quantity": 1
+    },
+    {
+      "cardId": 445,
+      "quantity": 1
+    },
+    {
+      "cardId": 443,
+      "quantity": 2
+    },
+    {
+      "cardId": 447,
+      "quantity": 1
+    },
+    {
+      "cardId": 2265,
+      "quantity": 1
+    },
+    {
+      "cardId": 479,
+      "quantity": 2
+    },
+    {
+      "cardId": 471,
+      "quantity": 1
+    },
+    {
+      "cardId": 626,
+      "quantity": 2
+    },
+    {
+      "cardId": 2279,
+      "quantity": 1
+    },
+    {
+      "cardId": 2181,
+      "quantity": 1
+    },
+    {
+      "cardId": 2142,
+      "quantity": 2
+    },
+    {
+      "cardId": 625,
+      "quantity": 1
+    },
+    {
+      "cardId": 436,
+      "quantity": 3
+    },
+    {
+      "cardId": 469,
+      "quantity": 2
+    },
+    {
+      "cardId": 621,
+      "quantity": 2
+    },
+    {
+      "cardId": 437,
+      "quantity": 1
+    },
+    {
+      "cardId": 719,
+      "quantity": 1
+    },
+    {
+      "cardId": 434,
+      "quantity": 2
+    },
+    {
+      "cardId": 477,
+      "quantity": 1
+    },
+    {
+      "cardId": 439,
+      "quantity": 1
+    },
+    {
+      "cardId": 435,
+      "quantity": 3
+    },
+    {
+      "cardId": 40,
+      "quantity": 1
+    }
+  ]
+}

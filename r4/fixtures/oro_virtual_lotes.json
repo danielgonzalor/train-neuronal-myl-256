@@ -1,0 +1,94 @@
+{
+  "id": "oro_virtual_lotes",
+  "cards": [
+    1117,
+    622,
+    2439,
+    1155
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "campesino",
+      "defId": 1117,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "selene",
+      "defId": 622,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "aque",
+      "defId": 2439,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "dioses",
+      "defId": 1155,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "rival",
+      "defId": 622,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "defense"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "campesino",
+        "ability": "card_1117_ab_0"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "selene",
+        "ability": "selene_generate_gold"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "aque"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "vg1:0"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "dioses"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "rival"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "myl-deck-training-v1",
+  "id": "caballero_espada_sagrada",
+  "name": "Caballero — Espada Sagrada",
+  "total": 50,
+  "source": "server/room-decks.json",
+  "status": "inventario_sin_validar",
+  "unmapped": 7,
+  "blocked": 16,
+  "entries": [
+    {
+      "cardId": 6,
+      "quantity": 1
+    },
+    {
+      "cardId": 630,
+      "quantity": 1
+    },
+    {
+      "cardId": 3,
+      "quantity": 2
+    },
+    {
+      "cardId": 2369,
+      "quantity": 2
+    },
+    {
+      "cardId": 2,
+      "quantity": 2
+    },
+    {
+      "cardId": 756,
+      "quantity": 3
+    },
+    {
+      "cardId": 4,
+      "quantity": 3
+    },
+    {
+      "cardId": 7,
+      "quantity": 3
+    },
+    {
+      "cardId": 736,
+      "quantity": 1
+    },
+    {
+      "cardId": 34,
+      "quantity": 1
+    },
+    {
+      "cardId": 42,
+      "quantity": 1
+    },
+    {
+      "cardId": 18,
+      "quantity": 2
+    },
+    {
+      "cardId": 753,
+      "quantity": 2
+    },
+    {
+      "cardId": 19,
+      "quantity": 3
+    },
+    {
+      "cardId": 26,
+      "quantity": 1
+    },
+    {
+      "cardId": 25,
+      "quantity": 1
+    },
+    {
+      "cardId": 28,
+      "quantity": 1
+    },
+    {
+      "cardId": 24,
+      "quantity": 2
+    },
+    {
+      "cardId": 567,
+      "quantity": 2
+    },
+    {
+      "cardId": 6284,
+      "quantity": 3
+    },
+    {
+      "cardId": 40,
+      "quantity": 1
+    }
+  ]
+}

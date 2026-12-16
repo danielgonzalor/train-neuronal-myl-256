@@ -1,0 +1,112 @@
+{
+  "id": "sir_erec_dos_caballeros",
+  "cards": [
+    1,
+    1005,
+    1025
+  ],
+  "turn": "p1",
+  "phase": "VIGIL",
+  "seed": 116,
+  "instances": [
+    {
+      "id": "erec",
+      "defId": 1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "knight-0",
+      "defId": 1005,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "knight-1",
+      "defId": 1005,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "other",
+      "defId": 1025,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "rival-knight",
+      "defId": 1005,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "graveyard"
+    },
+    {
+      "id": "gold-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "gold-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "castle-hidden",
+      "defId": 1005,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "erec"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ATTACK",
+        "card": "erec"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "option_knight_2"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "knight-0"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "knight-1"
+      }
+    }
+  ]
+}

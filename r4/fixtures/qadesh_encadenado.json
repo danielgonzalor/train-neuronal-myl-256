@@ -1,0 +1,223 @@
+{
+  "id": "qadesh_encadenado",
+  "seed": 447,
+  "cards": [
+    447,
+    514,
+    455,
+    1178,
+    1179,
+    1180,
+    1181,
+    1182,
+    1183,
+    1184,
+    1185,
+    1186,
+    1187,
+    29
+  ],
+  "instances": [
+    {
+      "id": "qadesh",
+      "defId": 447,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "kamose",
+      "defId": 514,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "aliado",
+      "defId": 455,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "otro",
+      "defId": 455,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-g0",
+      "defId": 1178,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g1",
+      "defId": 1179,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g2",
+      "defId": 1180,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g3",
+      "defId": 1181,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g4",
+      "defId": 1182,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-g0",
+      "defId": 1183,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g1",
+      "defId": 1184,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g2",
+      "defId": 1185,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g3",
+      "defId": 1186,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g4",
+      "defId": 1187,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-castle-seed",
+      "defId": 1178,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-castle-seed",
+      "defId": 1179,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "kamose-segundo",
+      "defId": 514,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "tercero",
+      "defId": 455,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "capa-respuesta",
+      "defId": 29,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "qadesh"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "pass"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "kamose:kamose_salvation"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "aliado"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "pass"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "kamose-segundo:kamose_salvation"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "otro"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "pass"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "pass"
+      }
+    }
+  ],
+  "stepwiseMassDestruction": true,
+  "stepwiseResponseFlow": true,
+  "postEntryCapeDemo": true
+}

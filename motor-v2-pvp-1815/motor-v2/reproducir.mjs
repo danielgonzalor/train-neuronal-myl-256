@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {parseArgs} from "node:util";
+import {executeFixtureV2,loadCatalog} from "./motor.mjs";
+const {values}=parseArgs({options:{fixture:{type:"string"},viewer:{type:"string"},out:{type:"string"}}});
+if(!values.fixture||!values.out||!["p1","p2"].includes(values.viewer))throw Error("Usar --fixture ruta --viewer p1|p2 --out nuevo.json");
+const cat=loadCatalog(JSON.parse(readFileSync(new URL("../r4/data/cartas.canonicas.v2.json",import.meta.url),"utf8")));
+const f=JSON.parse(readFileSync(values.fixture,"utf8"));
+const replay=executeFixtureV2(cat,f,values.viewer);
+writeFileSync(values.out,JSON.stringify(replay,null,2)+"\n",{flag:"wx"});
+console.log(replay.scenarioId,replay.viewer,replay.frames.length+" estados filtrados");

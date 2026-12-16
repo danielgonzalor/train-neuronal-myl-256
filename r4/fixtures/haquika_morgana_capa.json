@@ -1,0 +1,98 @@
+{
+  "id": "haquika_morgana_capa",
+  "seed": 487,
+  "cards": [
+    487,
+    54,
+    29
+  ],
+  "postEntryCapeDemo": true,
+  "instances": [
+    {
+      "id": "haquika",
+      "defId": 487,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "morgana",
+      "defId": 54,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "capa",
+      "defId": 29,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-g0",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g1",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g2",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-g0",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-g1",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p2",
+      "controller": "p2"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "haquika"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "accept"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "morgana"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "capa"
+      }
+    }
+  ]
+}

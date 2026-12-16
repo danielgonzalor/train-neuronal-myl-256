@@ -1,0 +1,116 @@
+{
+  "id": "oro_virtual_arcas",
+  "cards": [
+    360,
+    1245,
+    843
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "ataca",
+      "defId": 843,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "arcas",
+      "defId": 360,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "paidGold"
+    },
+    {
+      "id": "grito",
+      "defId": 1245,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    },
+    {
+      "id": "p1-mazo-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-3",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-4",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ATTACK",
+        "card": "ataca"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "arcas",
+        "ability": "card_360_ab_0"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "PASS_WAR"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "PLAY",
+        "card": "grito"
+      }
+    }
+  ]
+}

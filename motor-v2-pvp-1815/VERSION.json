@@ -1,0 +1,22 @@
+{
+  "bundle": "motor-v2",
+  "tag": "v2-pvp-1815",
+  "commit": "6273ada",
+  "dirtyWorkingTreeNotes": [
+    "Incluye fix local de Haquika (#487/#7387/#7442/#7487) en r4/src/engine.ts y test/normalizacion-lotes-26-30.test.mjs"
+  ],
+  "catalog": {
+    "file": "r4/data/cartas.canonicas.v2.json",
+    "whitelistFile": "motor-v2/data/pvp-whitelist.json",
+    "whitelistVersion": 1,
+    "updatedAt": "2026-12-16T03:10:34.270Z",
+    "canonicalSha256": "584f1e8312dfc249525a961654ef424016ddab12b39878a8741db8a0239e972b",
+    "certifiedCount": 1815
+  },
+  "decks": [
+    "mazos-redes-neuronales/caballero_espada_sagrada.json",
+    "mazos-redes-neuronales/eterno_dominios_de_ra.json",
+    "mazos-redes-neuronales/faerie_espada_sagrada.json",
+    "mazos-redes-neuronales/sacer_totem_dominios_de_ra.json"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": 25,
+  "status": "engine_pending",
+  "question": "¿Cruz Templaria #25 permite buscar un Aliado, jugarlo pagando según la errata y desterrar a esa misma instancia en Fase Final?",
+  "sources": [
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2023/09/Documento-de-Preguntas-Frecuentes-MyL-Primer-Bloque-Septiembre-2023.pdf#page=7",
+      "reference": "FAQ Primer Bloque septiembre 2023, sección Cruz Templaria y p. 94",
+      "finding": "La errata exige pagar el coste, jugar el Aliado y luego desterrarlo en Fase Final. La búsqueda privada puede encontrar un Aliado indestructible; no impone un chequeo previo del resultado buscado."
+    },
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.5.3, 4.6.2, 4.13 y §6.5 «Buscar»",
+      "finding": "Buscar es privado hasta mostrar el resultado; se baraja aun si no se encuentra. Jugar pagando permite responder y disparar la entrada. La frase Carta Única se valida al construir el Castillo, no como una regla de una única copia propia en juego."
+    }
+  ],
+  "engineLimitation": "La migración de #25 y #7115 trae 'poner en juego gratis' y uniqueInPlay. El operador actual de poner en juego no implementa pagar, buscar sin revelar el Castillo, anulación ni expiración sobre la misma instancia. No corresponde aprobarlo por quitar el campo no admitido.",
+  "nextStep": "Resolver primero #25: implementar búsqueda privada y juego pagado por el camino normal (costes, anulación y entrada), guardar solo la instancia que realmente entró para intentar desterrarla al iniciar Fase Final; comprobar búsqueda fallida, aliado impagable, anulación, salida/reentrada y Carta Única en construcción. No habilitar #7115 por arrastre.",
+  "evidence": [
+    "Compilación de #25 falla por /effect/modifications. Aunque se quitara el diagnóstico, dados originales payCost:false y uniqueInPlay:true contradicen FAQ y DAR.",
+    "El código playCard en r4/src/engine.ts solo mueve la carta a una zona y no usa el camino play/pay ni programa el destierro por instancia."
+  ]
+}

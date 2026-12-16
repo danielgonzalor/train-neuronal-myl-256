@@ -1,0 +1,38 @@
+{
+  "name": "tcg-game-myl",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "myl:cierre": "node tools/myl-cierre.mjs",
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "art:check": "node tools/arte-cartas.mjs verify",
+    "art:import": "node tools/arte-cartas.mjs import",
+    "build": "npm run art:check && next build",
+    "start": "next start --hostname 127.0.0.1 --port 3001",
+    "typecheck": "tsc --noEmit",
+    "start:salas": "node tools/rooms-server.mjs",
+    "coordinator": "node tools/myl-family-coordinator.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.mjs motor-v2/*.test.mjs"
+  },
+  "dependencies": {
+    "@heroicons/react": "2.2.0",
+    "next": "^15.5.29",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35",
+      "sharp": "0.35.5"
+    }
+  }
+}

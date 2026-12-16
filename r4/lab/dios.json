@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "lab:dios",
+  "identity": {
+    "name": "Dios",
+    "cardType": "Carta de validación",
+    "expansion": "Laboratorio"
+  },
+  "visibility": "laboratory-only",
+  "playable": false,
+  "printed": {
+    "rulesText": "Reúne los programas del catálogo para probarlos por separado con sus cartas originales."
+  },
+  "source": "r4/data/cartas.canonicas.v2.json",
+  "executionMode": "isolated-original-cards"
+}

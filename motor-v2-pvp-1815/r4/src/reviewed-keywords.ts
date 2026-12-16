@@ -1,0 +1,79 @@
+import {createHash} from "node:crypto";
+import type {Definition} from "./engine.ts";
+// Each snapshot was compared with the printed text of this catalog entry.
+// Execution coverage is tracked independently in tests. A changed entry requires a new review.
+const reviewed = new Map<number,string>([
+ [104,"277fd72c445349fb2aa2075f193f3d797e898e3921eafd6190706ad6082e6a76"],
+ [100,"62a97f964c1ce57199752f7fb754fa70dc402c2e5e1b282d2b11a94002576b1b"],
+ [20,"4e6ac7cf64752934de8a632f959f5a3ba19e9f4a203c6815a87095a35306f354"],
+ [
+  128,
+  "f5329f790dcfd9862f8a2f7cbac6aa68c2525000c299db2bf5a9b9f33de2e84d"
+ ],
+ [
+  419,
+  "35a22d634165f8798a64aa09d4ba3799ec89981ff3e38cba6c5252a34c3b372b"
+ ],
+ [
+  843,
+  "0bca3130b7eaf20c9a12fe0b03cc5c014fae6dd44dcf694a5ea606b9fc5f5b5c"
+ ],
+ [
+  1130,
+  "f3238ee295244294d758473ad166ab83563310f24a0ad64e276657d2fbd9c91c"
+ ],
+ [
+  7040,
+  "b2a2fb2f2d6e0d974956972f079c6cc42aac56326062a1c43038ecaae4cb5081"
+ ],
+ [
+  195,
+  "7f25ede14fae8163466a2712f262b1e41c1487ba307724708e7f686bcb985633"
+ ],
+ [
+  1523,
+  "2f4f6de2dc4598cd15341ad0ca242bc41d1019610155f3aeabe1219a2ebe0c36"
+ ],
+ [
+  7289,
+  "c4a389b23e82dca8a837e29fab92d126442b3448362c2a8b8abc8fe26fe59e76"
+ ],
+ [
+  7306,
+  "37dc2a88765b5483c14a7dc9e29a0f7550bdb7814e33032e7e97070036b08505"
+ ],
+ [
+  7307,
+  "cdc5d0a3e4cf83daa361d643973fc3d78c596fd30830f5cdd9f2f09fe5955614"
+ ],
+ [
+  7320,
+  "f0986ca34308e1b246f8b49ce51dff87f6ebcf72fd13be8c0ed132c13a9f2e5d"
+ ],
+ [
+  162,
+  "69f775e5924d9386f39d19100d2abbea4e8a1a1e50ed5d2c81cd01c78c24f399"
+ ],
+ [
+  1612,
+  "22409e72fc6aabb527c1f31e61a4f50a6416c2f995dc9eb8beeee10abcad4ef1"
+ ],
+ [
+  1734,
+  "be274acb03bc621d7bb3921b3a8732fb2563007cdbdd2d926f1d6b6b153e3bb0"
+ ],
+ [
+  7214,
+  "732906d3f4c98fca0246d6f39716f4d74e76f0108fced6088b6ae5b915c6567d"
+ ],
+ [
+  7250,
+  "ead4f4b53bc33f0587bb1497fb8a0a9fc4fcbc64db98e63defd21125def43449"
+ ],
+ [
+  733,
+  "f2ffb74bcacec7d5b1328480243bce4fd6cb83784aa19a35ddb04d9913a31cc3"
+ ]
+]);
+const stable=(v:any):any=>v&&typeof v==="object"?Array.isArray(v)?v.map(stable):Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+export const reviewedKeywordRules=(d:Definition)=>reviewed.get(d.id)===createHash("sha256").update(JSON.stringify(stable([d.id,d.identity,d.printed,d.rules]))).digest("hex");

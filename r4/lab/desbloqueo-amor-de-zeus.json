@@ -1,0 +1,18 @@
+{
+  "id": 1548,
+  "status": "engine_pending",
+  "question": "¿Cómo prevenir la destrucción de una carta propia antes de moverla, conservando el robo opcional de Amor de Zeus?",
+  "sources": [
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2023/09/Documento-de-Preguntas-Frecuentes-MyL-Primer-Bloque-Septiembre-2023.pdf#page=100",
+      "reference": "FAQ Primer Bloque, página 100, Prevención",
+      "finding": "La prevención evita la salida del juego y el FAQ la distingue de una habilidad en respuesta."
+    }
+  ],
+  "engineLimitation": "El perfil de Talismán no soporta responseToEvents para este caso ni el efecto preventEvent; onCardLeftPlay tampoco sirve para impedir una salida ya consumada.",
+  "nextStep": "Añadir una ventana antes de confirmar la destrucción, limitarla a cartas controladas por quien juega el Talismán y comprobar que aceptar o declinar el robo no revierte la prevención. Rechazar destierro y cartas rivales como objetivos.",
+  "evidence": [
+    "Auditoría 35a38b4c47a8121d: UNSUPPORTED_FIELD /rules/playRules/responseToEvents y UNSUPPORTED_EFFECT en el primer efecto de la secuencia."
+  ]
+}

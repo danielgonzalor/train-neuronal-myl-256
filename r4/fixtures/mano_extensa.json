@@ -1,0 +1,528 @@
+{
+  "id": "mano_extensa",
+  "handStress": true,
+  "seed": 1415,
+  "phase": "VIGIL",
+  "turn": "p1",
+  "cards": [
+    1178,
+    1179,
+    1180,
+    1181,
+    1182,
+    1183,
+    1184,
+    1185,
+    1186,
+    1187,
+    1523,
+    1734,
+    2259
+  ],
+  "instances": [
+    {
+      "id": "p1-hand-1",
+      "defId": 1178,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-2",
+      "defId": 1179,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-3",
+      "defId": 1180,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-4",
+      "defId": 1181,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-5",
+      "defId": 1182,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-6",
+      "defId": 1183,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-7",
+      "defId": 1184,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-8",
+      "defId": 1185,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-9",
+      "defId": 1186,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-10",
+      "defId": 1187,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-11",
+      "defId": 1523,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-12",
+      "defId": 1734,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-13",
+      "defId": 2259,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-hand-14",
+      "defId": 1178,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-1",
+      "defId": 1183,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-2",
+      "defId": 1184,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-3",
+      "defId": 1185,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-4",
+      "defId": 1186,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-5",
+      "defId": 1187,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-6",
+      "defId": 1523,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-7",
+      "defId": 1734,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-8",
+      "defId": 2259,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-9",
+      "defId": 1178,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-10",
+      "defId": 1179,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-11",
+      "defId": 1180,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-12",
+      "defId": 1181,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-13",
+      "defId": 1182,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-14",
+      "defId": 1183,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-deck-15",
+      "defId": 1184,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-hand-1",
+      "defId": 1181,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-2",
+      "defId": 1182,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-3",
+      "defId": 1183,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-4",
+      "defId": 1184,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-5",
+      "defId": 1185,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-6",
+      "defId": 1186,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-7",
+      "defId": 1187,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-8",
+      "defId": 1523,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-9",
+      "defId": 1734,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-10",
+      "defId": 2259,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-11",
+      "defId": 1178,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-12",
+      "defId": 1179,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-13",
+      "defId": 1180,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-hand-14",
+      "defId": 1181,
+      "zone": "hand",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-1",
+      "defId": 1186,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-2",
+      "defId": 1187,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-3",
+      "defId": 1523,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-4",
+      "defId": 1734,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-5",
+      "defId": 2259,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-6",
+      "defId": 1178,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-7",
+      "defId": 1179,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-8",
+      "defId": 1180,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-9",
+      "defId": 1181,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-10",
+      "defId": 1182,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-11",
+      "defId": 1183,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-12",
+      "defId": 1184,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-13",
+      "defId": 1185,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-14",
+      "defId": 1186,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-deck-15",
+      "defId": 1187,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "LAB_DRAW"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "LAB_FINISH_HAND"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-2"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-3"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-4"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-5"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-6"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-7"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-8"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-9"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-10"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-11"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p1-hand-12"
+      }
+    }
+  ]
+}

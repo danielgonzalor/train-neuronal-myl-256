@@ -1,0 +1,159 @@
+{
+  "id": "gaheris_capa_otro_aliado",
+  "cards": [
+    8,
+    19,
+    29,
+    455,
+    1025
+  ],
+  "seed": 559,
+  "turn": "p1",
+  "phase": "VIGIL",
+  "weaponEquipmentDemo": true,
+  "postEntryCapeDemo": true,
+  "instances": [
+    {
+      "id": "gaheris",
+      "defId": 8,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "capa",
+      "defId": 29,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    },
+    {
+      "id": "sword-secret",
+      "defId": 19,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "rival",
+      "defId": 455,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "defense"
+    },
+    {
+      "id": "friend",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "p1-oro-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p2-oro-0",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p2-oro-1",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "deck-secret-0",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "deck-secret-1",
+      "defId": 1025,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "deck-secret-2",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "deck-secret-3",
+      "defId": 1025,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-hidden-sword",
+      "defId": 19,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "gaheris"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "capa"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "accept"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "sword-secret"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "friend"
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "nudo_desactiva_y_aqueloo_objetivo_antes_del_coste",
+  "cards": [
+    719,
+    2439
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "nudo",
+      "defId": 719,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "aque",
+      "defId": 2439,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "coste",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "recuperar",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "p1-oro-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-mazo-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-3",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-4",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "nudo",
+        "ability": "card_719_ab_1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "pay_gold_to_annul"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "aque",
+        "ability": "aqueloo_banish_to_shuffle_gy"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "recuperar"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "coste"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    }
+  ]
+}

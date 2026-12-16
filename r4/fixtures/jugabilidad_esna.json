@@ -1,0 +1,96 @@
+{
+  "id": "jugabilidad_esna",
+  "seed": 2259,
+  "phase": "VIGIL",
+  "turn": "p1",
+  "cards": [
+    1178,
+    1179,
+    40,
+    1180,
+    1181,
+    2259,
+    1523,
+    1734
+  ],
+  "instances": [
+    {
+      "id": "oro",
+      "defId": 1178,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "oro-2",
+      "defId": 1179,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "oro-inicial",
+      "defId": 40,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "oro-reserva",
+      "defId": 1180,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "oro-reserva-2",
+      "defId": 1181,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "esna",
+      "defId": 2259,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "aliado",
+      "defId": 1523,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-castillo",
+      "defId": 1734,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-castillo-2",
+      "defId": 1179,
+      "zone": "deck",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p2-castillo",
+      "defId": 1523,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p2-castillo-2",
+      "defId": 1178,
+      "zone": "deck",
+      "owner": "p2",
+      "controller": "p2"
+    }
+  ],
+  "actions": []
+}

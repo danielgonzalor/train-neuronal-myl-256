@@ -1,0 +1,97 @@
+{
+  "id": "oro_virtual_twosret",
+  "cards": [
+    814,
+    830,
+    2439
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "twosret",
+      "defId": 814,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "totem",
+      "defId": 830,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "aqueloo",
+      "defId": 2439,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "p1-oro-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-mazo-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-3",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-4",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "twosret",
+        "ability": "twosret_generate_totem_gold"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "ADVANCE"
+      }
+    }
+  ]
+}

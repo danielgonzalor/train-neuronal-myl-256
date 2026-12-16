@@ -1,0 +1,40 @@
+{
+  "version": "v0.0.5",
+  "epoch": 20,
+  "model_class": "RedNeuronalCompetitivaV5",
+  "activation": "gelu",
+  "architecture": {
+    "input_dim": 128,
+    "hidden_dim": 256,
+    "num_layers": 3,
+    "output_dim": 7
+  },
+  "metrics": {
+    "timestamp": "2026-12-15T21:58:30.672961+00:00",
+    "version": "v0.0.5",
+    "epoch": 20,
+    "games": 12,
+    "win_rate": 1.0,
+    "avg_reward": 68.6667,
+    "policy_loss": 0.019073,
+    "value_loss": 69.586313,
+    "entropy": 0.170755,
+    "cards_played": 82,
+    "abilities_activated": 76,
+    "abilities_triggered": 24,
+    "gold_decisions": 47,
+    "allies_destroyed": 48,
+    "entropy_coef": 0.005,
+    "action_dist": {
+      "Pasar": 125,
+      "Bajar Oro": 47,
+      "Jugar Carta": 77,
+      "Activar Habilidad": 76,
+      "Atacar": 60,
+      "Bloquear": 3,
+      "Equipar": 5
+    }
+  },
+  "pt_file": "v0.0.5.pt",
+  "updated_at": "2026-12-15T21:58:30.677118+00:00"
+}

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyL 256 — Visualizador de Partidas & Trazas</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #131a2e; --border: #243052;
+      --text: #e6ecff; --muted: #8ea0c8; --accent: #38bdf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
+    button, select { background: #1e293b; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
+    .dropzone { border: 2px dashed #334155; border-radius: 10px; padding: 12px 16px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 14px; background: #0d1426; transition: 0.15s; cursor: pointer; }
+    .dropzone.dragover { border-color: var(--accent); color: var(--accent); background: #162447; }
+    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .player-board { margin-bottom: 14px; }
+    .player-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .zone { background: #0d1426; border: 1px solid var(--border); border-radius: 8px; padding: 8px; min-height: 70px; }
+    .zone-name { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .card-chip { background: #1b2540; border: 1px solid #2e3d68; border-radius: 6px; padding: 4px 7px; margin-bottom: 4px; font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
+    .card-chip .str { color: var(--amber); font-weight: 700; }
+    .story-list { max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .story-item { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0d1426; font-size: 12.5px; cursor: pointer; line-height: 1.4; }
+    .story-item.active { border-color: var(--accent); background: #162447; }
+    .meta-bar { font-size: 13px; color: var(--muted); }
+    .trace-row { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; line-height: 1.45; }
+
+    /* Mobile-first floating, draggable, resizable Stats Window */
+    .stats-win {
+      position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 60;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
+      border: 1px solid #38bdf8; border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column;
+      max-height: 72vh; overflow: hidden;
+    }
+    .stats-win.hidden { display: none; }
+    .stats-win.minimized .stats-body { display: none; }
+    .stats-win.size-s { height: 240px; }
+    .stats-win.size-m { height: 390px; }
+    .stats-win.size-l { height: 540px; }
+    @media (min-width: 768px) {
+      .stats-win {
+        left: auto; right: 16px; bottom: 16px; width: 460px; max-width: 94vw;
+        max-height: 88vh; resize: both; overflow: auto;
+      }
+    }
+    .stats-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 8px 12px; background: #1e293b; border-bottom: 1px solid var(--border);
+      cursor: grab; touch-action: none; user-select: none;
+    }
+    .stats-header:active { cursor: grabbing; }
+    .stats-body { padding: 10px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 480px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-box { background: #0d1426; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 11px; }
+    .kpi-box strong { display: block; font-size: 15px; margin-top: 2px; }
+    .adv-bar-wrap { background: #1e293b; border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .adv-bar-fill { height: 100%; background: linear-gradient(90deg, #34d399, #38bdf8); transition: width 0.2s; }
+    .mini-svg { width: 100%; height: 105px; background: #0d1426; border: 1px solid var(--border); border-radius: 8px; display: block; }
+    .mini-btn { padding: 2px 7px; font-size: 11px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h2 style="margin:0;">Visualizador de Partidas &amp; Trazas Contrafactuales</h2>
+      <div class="meta-bar" id="state-banner">Cargando replays...</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button id="btn-dl-replay">⬇ Descargar Replay (versión + fecha)</button>
+      <a href="/api/studio/download" style="color: var(--green); text-decoration:none; border:1px solid var(--border); padding:6px 12px; border-radius:999px; font-size:13px;">⬇ Studio JSON</a>
+      <a href="/" style="color: var(--accent); text-decoration:none; border:1px solid var(--border); padding:6px 12px; border-radius:999px; font-size:13px;">← Monitor SSR</a>
+    </div>
+  </div>
+
+  <div class="dropzone" id="dropzone">
+    Arrastra aquí un archivo <strong>.json</strong> de replay o haz clic para seleccionarlo y guardarlo en SQLite (<code>logs/replays.db</code>).
+    <input type="file" id="file-input" accept=".json" style="display:none;" />
+  </div>
+
+  <div class="controls">
+    <label style="font-size:13px; color:var(--muted);">Origen:</label>
+    <select id="source-filter">
+      <option value="training" selected>Entrenamiento (Red Neuronal)</option>
+      <option value="sqlite">SQLite (Subidos)</option>
+      <option value="all">Todas</option>
+      <option value="motor-v2">Fixtures Motor V2</option>
+    </select>
+    <label style="font-size:13px; color:var(--muted);">Partida:</label>
+    <select id="replay-select"></select>
+    <button id="btn-prev">◀ Anterior</button>
+    <button id="btn-play" class="primary">▶ Play</button>
+    <button id="btn-next">Siguiente ▶</button>
+    <select id="speed-select">
+      <option value="1800">0.5x</option>
+      <option value="1000" selected>1x</option>
+      <option value="450">2x</option>
+    </select>
+    <input id="step-slider" type="range" min="0" max="0" value="0" style="flex:1; min-width:120px;" />
+    <span id="step-label" style="font-size:13px; min-width:85px; text-align:right;">0 / 0</span>
+    <button id="btn-toggle-stats" class="primary">📊 Stats en vivo</button>
+  </div>
+
+  <!-- Floating Mobile-First Stats & Epoch Comparison Window -->
+  <div id="stats-window" class="stats-win">
+    <div class="stats-header" id="stats-drag-handle">
+      <span style="font-size:12.5px; font-weight:700; color:var(--accent);">📊 Stats en Vivo &amp; Comparador</span>
+      <div style="display:flex; gap:4px; align-items:center;">
+        <button class="mini-btn" onclick="setStatsSize('s')" title="Pequeño">S</button>
+        <button class="mini-btn" onclick="setStatsSize('m')" title="Mediano">M</button>
+        <button class="mini-btn" onclick="setStatsSize('l')" title="Grande">L</button>
+        <button class="mini-btn" id="btn-min-stats" title="Minimizar">—</button>
+        <button class="mini-btn" id="btn-close-stats" title="Ocultar">✕</button>
+      </div>
+    </div>
+    <div class="stats-body">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px;">
+        <label style="color:var(--muted);">Comparar época (mismo mazo):</label>
+        <select id="compare-select" style="flex:1; min-width:140px; font-size:12px; padding:4px 8px;">
+          <option value="">Sin comparación</option>
+        </select>
+      </div>
+      <div id="compare-delta" style="font-size:11.5px; color:var(--amber); display:none;"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">Mazo Castillo p1/p2<strong id="kpi-decks">— / —</strong></div>
+        <div class="kpi-box">Oro p1 / p2<strong id="kpi-gold">— / —</strong></div>
+        <div class="kpi-box">Cartas Jugadas<strong id="kpi-played">0</strong></div>
+        <div class="kpi-box">Ventaja KPI (p1)<strong id="kpi-adv">50%</strong></div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:3px;">
+          <span id="adv-detail">Campo / Defensa / Mano / Oro / Mazo</span>
+          <span id="adv-score-label">Score: 0.0</span>
+        </div>
+        <div class="adv-bar-wrap"><div class="adv-bar-fill" id="adv-bar" style="width:50%;"></div></div>
+      </div>
+
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">Curva de Oro (p1 verde · p2 rojo · punteada época comp.)</div>
+        <svg id="svg-gold" class="mini-svg" viewBox="0 0 360 100"></svg>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">Ventaja KPI p1 (0–100%, 50% parejo) &amp; Cartas Jugadas</div>
+        <svg id="svg-adv" class="mini-svg" viewBox="0 0 360 100"></svg>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">Mazo Castillo Restante (p1 azul · p2 ámbar)</div>
+        <svg id="svg-deck" class="mini-svg" viewBox="0 0 360 100"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0; font-size:15px;">Interpretación de la Jugada &amp; Contrafactuales (Paso actual)</h3>
+      <span id="decision-meta" style="font-size:12px; color:var(--muted);">—</span>
+    </div>
+    <div id="diff-banner" style="font-size:12px; color:var(--amber); margin-bottom:10px;">Diff: —</div>
+    <div class="zones" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+      <div class="zone">
+        <div class="zone-name">En mano (al decidir)</div>
+        <div id="detail-hand" style="font-size:12px;">—</div>
+      </div>
+      <div class="zone">
+        <div class="zone-name">Cartas jugadas</div>
+        <div id="detail-played" style="font-size:12px;">—</div>
+      </div>
+      <div class="zone">
+        <div class="zone-name">Habilidad activada / disparada</div>
+        <div id="detail-ability" style="font-size:12px;">—</div>
+      </div>
+      <div class="zone">
+        <div class="zone-name">Selección de Target</div>
+        <div id="detail-target" style="font-size:12px;">—</div>
+      </div>
+      <div class="zone">
+        <div class="zone-name">Alternativas descartadas (Top 6)</div>
+        <div id="detail-rejected" style="font-size:12px;">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="player-board">
+        <div class="player-title" style="color: var(--red);">Rival (p2)</div>
+        <div class="zones" id="zones-p2"></div>
+      </div>
+      <div class="player-board" style="margin-bottom:0;">
+        <div class="player-title" style="color: var(--green);">Jugador (p1)</div>
+        <div class="zones" id="zones-p1"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 10px 0; font-size:15px;">Historia de la partida</h3>
+      <div class="story-list" id="story-list"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px;">Trazas de Decisión (<code>logs/decision_traces.jsonl</code>)</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="trace-matchup"><option value="">Todos los matchups</option></select>
+        <select id="trace-game"><option value="">Todos los game_id</option></select>
+        <button id="btn-refresh-traces">Actualizar</button>
+      </div>
+    </div>
+    <div id="traces-list" style="max-height:320px; overflow-y:auto; background:#0d1426; border:1px solid var(--border); border-radius:8px;"></div>
+  </div>
+
+  <script>
+    const ZONES = [
+      ["attack", "Ataque"],
+      ["defense", "Defensa"],
+      ["support", "Apoyo / Tótem"],
+      ["goldReserve", "Oro Reserva"],
+      ["paidGold", "Oro Pagado"],
+      ["hand", "Mano"],
+      ["graveyard", "Cementerio"],
+      ["banish", "Destierro"],
+    ];
+
+    let allReplays = [];
+    let currentReplayId = null;
+    let currentReplay = null;
+    let compareReplay = null;
+    let currentStep = 0;
+    let playTimer = null;
+
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      document.getElementById("btn-play").textContent = "▶ Play";
+    }
+
+    function renderZones(containerId, cards, owner) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = ZONES.map(([zKey, zLabel]) => {
+        const zCards = cards.filter(c => (c.controller || c.owner) === owner && c.zone === zKey);
+        const chips = zCards.length
+          ? zCards.map(c => `
+              <div class="card-chip">
+                <span>${c.name || ("#" + c.defId)} <small style="color:var(--muted)">(${c.kind || ""})</small></span>
+                ${typeof c.strength === "number" ? `<span class="str">${c.strength}</span>` : ""}
+              </div>
+            `).join("")
+          : `<div style="font-size:11px; color:#4b5b84;">—</div>`;
+        return `<div class="zone"><div class="zone-name">${zLabel} (${zCards.length})</div>${chips}</div>`;
+      }).join("");
+    }
+
+    function renderStep(idx) {
+      if (!currentReplay || !currentReplay.frames.length) return;
+      currentStep = Math.max(0, Math.min(idx, currentReplay.frames.length - 1));
+      const frame = currentReplay.frames[currentStep];
+      const st = frame.state || {};
+      const total = currentReplay.frames.length;
+
+      document.getElementById("step-slider").max = total - 1;
+      document.getElementById("step-slider").value = currentStep;
+      document.getElementById("step-label").textContent = `Paso ${currentStep + 1} / ${total}`;
+      document.getElementById("state-banner").textContent =
+        `Escenario: ${currentReplay.scenarioId} · Turno ${st.turnSeq} (${st.turn}) · Fase: ${st.phase} / ${st.step}` +
+        (typeof st.opp_graveyard_count === "number" ? ` · Cem. Rival: ${st.opp_graveyard_count}` : "") +
+        (st.winner ? ` · Ganador: ${st.winner}` : "");
+
+      const cards = st.cards || [];
+      renderZones("zones-p2", cards, "p2");
+      renderZones("zones-p1", cards, "p1");
+
+      const pd = frame.play_detail || {};
+      const metaParts = [];
+      if (pd.action_type) metaParts.push(`Acción: ${pd.action_type}`);
+      if (typeof pd.policy_confidence === "number") metaParts.push(`Confianza: ${(pd.policy_confidence * 100).toFixed(1)}%`);
+      if (typeof pd.reward_step === "number") metaParts.push(`Reward paso: ${pd.reward_step}`);
+      document.getElementById("decision-meta").textContent = metaParts.length ? metaParts.join(" · ") : "Motor V2";
+
+      const diff = pd.diff_from_prev;
+      document.getElementById("diff-banner").textContent = diff && diff.summary ? `Diff vs paso anterior: ${diff.summary}` : "Diff: Estado inicial";
+
+      const handList = pd.hand || [];
+      document.getElementById("detail-hand").innerHTML = handList.length
+        ? handList.map(c => `<div class="card-chip"><span>${c.name}</span><small style="color:var(--muted)">${c.kind || ""}</small></div>`).join("")
+        : `<span style="color:#4b5b84;">—</span>`;
+
+      const playedList = pd.played || [];
+      document.getElementById("detail-played").innerHTML = playedList.length
+        ? playedList.map(c => `<div class="card-chip" style="border-color:var(--accent);"><span>${c.name}</span><small style="color:var(--accent)">${c.kind || ""}</small></div>`).join("")
+        : `<span style="color:#4b5b84;">Sin carta jugada</span>`;
+
+      const ab = pd.activated;
+      document.getElementById("detail-ability").innerHTML = ab
+        ? `<div class="card-chip" style="border-color:var(--green);"><span>${ab.card}</span><small style="color:var(--green)">${ab.mode}</small></div><div style="color:var(--muted); margin-top:4px;">${ab.ability || ""}</div>`
+        : `<span style="color:#4b5b84;">Ninguna</span>`;
+
+      const tgt = pd.target_selection;
+      document.getElementById("detail-target").innerHTML = tgt
+        ? `<div class="card-chip" style="border-color:var(--amber);"><span>${tgt.source} → ${tgt.target}</span></div><div style="color:var(--muted); margin-top:4px;">${tgt.ability || ""}</div>`
+        : `<span style="color:#4b5b84;">Sin target</span>`;
+
+      const rej = pd.rejected_candidates || [];
+      document.getElementById("detail-rejected").innerHTML = rej.length
+        ? rej.map(r => `<div class="card-chip"><span>${r.action_type}${r.card_name ? ": " + r.card_name : ""}${r.target_card_name ? " → " + r.target_card_name : ""}</span><small style="color:var(--muted)">${(r.prob * 100).toFixed(1)}%</small></div>`).join("")
+        : `<span style="color:#4b5b84;">—</span>`;
+
+      document.querySelectorAll(".story-item").forEach((el, i) => {
+        el.classList.toggle("active", i === currentStep);
+        if (i === currentStep) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+
+      renderLiveStats();
+    }
+
+    function drawMultiSvg(svgId, seriesList, minV, maxV, refLine = null) {
+      const svg = document.getElementById(svgId);
+      const w = 360, h = 100, pad = 12;
+      const allVals = seriesList.flatMap(s => s.values);
+      if (!allVals.length) {
+        svg.innerHTML = `<text x="180" y="54" fill="#64748b" font-size="11" text-anchor="middle">Sin datos</text>`;
+        return;
+      }
+      const lo = minV !== null ? minV : Math.min(...allVals);
+      const hi = maxV !== null ? maxV : Math.max(...allVals, lo + 1);
+      const span = (hi - lo) || 1;
+      const maxLen = Math.max(...seriesList.map(s => s.values.length), 2);
+
+      let content = "";
+      if (refLine !== null) {
+        const ry = h - pad - ((refLine - lo) / span) * (h - 2 * pad);
+        content += `<line x1="${pad}" y1="${ry.toFixed(1)}" x2="${w - pad}" y2="${ry.toFixed(1)}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1"/>`;
+      }
+      for (const s of seriesList) {
+        if (!s.values.length) continue;
+        const pts = s.values.map((v, i) => {
+          const x = pad + (i / Math.max(1, maxLen - 1)) * (w - 2 * pad);
+          const y = h - pad - ((v - lo) / span) * (h - 2 * pad);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+        const dash = s.dashed ? 'stroke-dasharray="4 3"' : "";
+        content += `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${dash} points="${pts}" />`;
+      }
+      svg.innerHTML = content;
+    }
+
+    function renderLiveStats() {
+      if (!currentReplay || !currentReplay.frames.length) return;
+      const slice = currentReplay.frames.slice(0, currentStep + 1).map(f => f.live_stats || {});
+      const cur = slice[slice.length - 1] || {};
+
+      document.getElementById("kpi-decks").textContent = `${cur.p1_deck ?? "—"} / ${cur.p2_deck ?? "—"}`;
+      document.getElementById("kpi-gold").textContent = `${cur.p1_gold ?? 0} / ${cur.p2_gold ?? 0}`;
+      document.getElementById("kpi-played").textContent = cur.cards_played ?? 0;
+      document.getElementById("kpi-adv").textContent = `${cur.advantage_pct ?? 50}%`;
+      document.getElementById("adv-bar").style.width = `${cur.advantage_pct ?? 50}%`;
+      document.getElementById("adv-score-label").textContent = `Score: ${cur.advantage_score ?? 0}`;
+      document.getElementById("adv-detail").textContent =
+        `Campo ${cur.p1_field ?? 0}v${cur.p2_field ?? 0} · Def ${cur.p1_defense ?? 0}v${cur.p2_defense ?? 0} · Fuerza ${cur.p1_strength ?? 0}v${cur.p2_strength ?? 0} · Mano ${cur.p1_hand ?? 0}v${cur.p2_hand ?? 0}`;
+
+      const cmpSlice = compareReplay && compareReplay.frames ? compareReplay.frames.slice(0, currentStep + 1).map(f => f.live_stats || {}) : [];
+      const cmpCur = cmpSlice[cmpSlice.length - 1];
+      const deltaEl = document.getElementById("compare-delta");
+      if (cmpCur) {
+        deltaEl.style.display = "block";
+        const dGold = (cur.p1_gold ?? 0) - (cmpCur.p1_gold ?? 0);
+        const dAdv = ((cur.advantage_pct ?? 50) - (cmpCur.advantage_pct ?? 50)).toFixed(1);
+        const dPlay = (cur.cards_played ?? 0) - (cmpCur.cards_played ?? 0);
+        deltaEl.textContent = `Δ vs época comparada (paso ${currentStep + 1}): Oro ${dGold >= 0 ? "+" : ""}${dGold} · Ventaja ${Number(dAdv) >= 0 ? "+" : ""}${dAdv}% · Jugadas ${dPlay >= 0 ? "+" : ""}${dPlay}`;
+      } else {
+        deltaEl.style.display = "none";
+      }
+
+      drawMultiSvg("svg-gold", [
+        { values: slice.map(s => s.p1_gold ?? 0), color: "#34d399" },
+        { values: slice.map(s => s.p2_gold ?? 0), color: "#f87171" },
+        ...(cmpSlice.length ? [{ values: cmpSlice.map(s => s.p1_gold ?? 0), color: "#a7f3d0", dashed: true, width: 1.5 }] : []),
+      ], 0, null);
+
+      drawMultiSvg("svg-adv", [
+        { values: slice.map(s => s.advantage_pct ?? 50), color: "#38bdf8" },
+        { values: slice.map(s => Math.min(100, (s.cards_played ?? 0) * 5)), color: "#fbbf24", width: 1.5 },
+        ...(cmpSlice.length ? [{ values: cmpSlice.map(s => s.advantage_pct ?? 50), color: "#bae6fd", dashed: true, width: 1.5 }] : []),
+      ], 0, 100, 50);
+
+      drawMultiSvg("svg-deck", [
+        { values: slice.map(s => s.p1_deck ?? 40), color: "#38bdf8" },
+        { values: slice.map(s => s.p2_deck ?? 40), color: "#fbbf24" },
+        ...(cmpSlice.length ? [{ values: cmpSlice.map(s => s.p1_deck ?? 40), color: "#bae6fd", dashed: true, width: 1.5 }] : []),
+      ], 0, 50);
+    }
+
+    function renderStoryList() {
+      const list = document.getElementById("story-list");
+      list.innerHTML = currentReplay.frames.map((fr, idx) => `
+        <div class="story-item" onclick="stopPlay(); renderStep(${idx});">
+          <div style="color:var(--accent); font-weight:600; margin-bottom:2px;">Paso ${idx + 1}</div>
+          ${(fr.story || []).map(line => `<div>${line}</div>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function populateCompareSelect(baseId) {
+      const baseItem = allReplays.find(r => r.id === baseId);
+      const cmpSel = document.getElementById("compare-select");
+      const baseVer = baseItem?.training?.version;
+      const baseDeck = baseItem?.deck_pair;
+      const peers = allReplays.filter(r =>
+        r.id !== baseId &&
+        r.source === "training" &&
+        (!baseVer || r.training?.version === baseVer) &&
+        (!baseDeck || r.deck_pair === baseDeck)
+      );
+      const fallbackPeers = peers.length ? peers : allReplays.filter(r => r.id !== baseId && r.source === "training" && (!baseVer || r.training?.version === baseVer));
+      cmpSel.innerHTML = `<option value="">Sin comparación</option>` + fallbackPeers.map(r => `<option value="${r.id}">${formatReplayLabel(r)}</option>`).join("");
+      compareReplay = null;
+    }
+
+    async function loadReplay(id) {
+      stopPlay();
+      currentReplayId = id;
+      const res = await fetch(`/api/replays/${encodeURIComponent(id)}`);
+      currentReplay = await res.json();
+      populateCompareSelect(id);
+      renderStoryList();
+      renderStep(0);
+    }
+
+    function formatReplayLabel(r) {
+      if (r.source === "training" && r.training) {
+        const res = r.training.won ? "Victoria" : "Derrota";
+        return `${r.scenarioId} (${res}, rw=${r.training.reward}, ${r.frames_count} pasos)`;
+      }
+      if (r.source === "sqlite") return `[SQLite] ${r.scenarioId} (${r.frames_count} pasos)`;
+      return `${r.scenarioId} (${r.frames_count} pasos)`;
+    }
+
+    async function applyFilter(preferredId = null) {
+      const fval = document.getElementById("source-filter").value;
+      const filtered = allReplays.filter(r => fval === "all" || r.source === fval);
+      const list = filtered.length ? filtered : allReplays;
+      const sel = document.getElementById("replay-select");
+      sel.innerHTML = list.map(r => `<option value="${r.id}">${formatReplayLabel(r)}</option>`).join("");
+      if (list.length) {
+        const pick = (preferredId && list.find(r => r.id === preferredId)) || list[0];
+        sel.value = pick.id;
+        await loadReplay(pick.id);
+      } else {
+        document.getElementById("state-banner").textContent = "No hay replays disponibles";
+      }
+    }
+
+    async function refreshReplays(preferredId = null) {
+      const res = await fetch("/api/replays");
+      const data = await res.json();
+      allReplays = data.replays || [];
+      await applyFilter(preferredId);
+    }
+
+    async function uploadJsonFile(file) {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/replays/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("source-filter").value = "sqlite";
+        await refreshReplays(data.id);
+      } else {
+        alert(data.error || "Error al subir JSON");
+      }
+    }
+
+    async function loadTraces() {
+      const m = document.getElementById("trace-matchup").value;
+      const g = document.getElementById("trace-game").value;
+      const res = await fetch(`/api/decision-traces?matchup=${encodeURIComponent(m)}&game_id=${encodeURIComponent(g)}&limit=50`);
+      const data = await res.json();
+
+      const mSel = document.getElementById("trace-matchup");
+      const curM = mSel.value;
+      mSel.innerHTML = `<option value="">Todos los matchups</option>` + (data.matchups || []).map(x => `<option value="${x}">${x}</option>`).join("");
+      mSel.value = curM;
+
+      const gSel = document.getElementById("trace-game");
+      const curG = gSel.value;
+      gSel.innerHTML = `<option value="">Todos los game_id</option>` + (data.game_ids || []).map(x => `<option value="${x}">${x}</option>`).join("");
+      gSel.value = curG;
+
+      const list = document.getElementById("traces-list");
+      const rows = (data.traces || []).slice().reverse();
+      list.innerHTML = rows.length
+        ? rows.map(t => `<div class="trace-row"><strong>[${t.matchup} · ${t.game_id}]</strong> ${t.narrative}</div>`).join("")
+        : `<div class="trace-row" style="color:var(--muted);">Sin trazas registradas aún.</div>`;
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const urlId = params.get("id");
+      if (urlId) document.getElementById("source-filter").value = "all";
+      await refreshReplays(urlId);
+      await loadTraces();
+      document.getElementById("source-filter").onchange = () => applyFilter();
+      document.getElementById("replay-select").onchange = (e) => loadReplay(e.target.value);
+      document.getElementById("trace-matchup").onchange = () => loadTraces();
+      document.getElementById("trace-game").onchange = () => loadTraces();
+      document.getElementById("btn-refresh-traces").onclick = () => loadTraces();
+      document.getElementById("compare-select").onchange = async (e) => {
+        const cid = e.target.value;
+        if (!cid) { compareReplay = null; renderLiveStats(); return; }
+        const res = await fetch(`/api/replays/${encodeURIComponent(cid)}`);
+        compareReplay = await res.json();
+        renderLiveStats();
+      };
+    }
+
+    function setStatsSize(sz) {
+      const win = document.getElementById("stats-window");
+      win.classList.remove("size-s", "size-m", "size-l", "minimized");
+      win.classList.add("size-" + sz);
+    }
+    document.getElementById("btn-toggle-stats").onclick = () => document.getElementById("stats-window").classList.toggle("hidden");
+    document.getElementById("btn-close-stats").onclick = () => document.getElementById("stats-window").classList.add("hidden");
+    document.getElementById("btn-min-stats").onclick = () => document.getElementById("stats-window").classList.toggle("minimized");
+
+    // Pointer-based drag (touch + mouse) for floating stats window
+    (() => {
+      const win = document.getElementById("stats-window");
+      const handle = document.getElementById("stats-drag-handle");
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        dragging = true;
+        const rect = win.getBoundingClientRect();
+        win.style.left = rect.left + "px";
+        win.style.top = rect.top + "px";
+        win.style.right = "auto";
+        win.style.bottom = "auto";
+        startX = e.clientX; startY = e.clientY;
+        origLeft = rect.left; origTop = rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nx = Math.max(0, Math.min(window.innerWidth - 120, origLeft + (e.clientX - startX)));
+        const ny = Math.max(0, Math.min(window.innerHeight - 44, origTop + (e.clientY - startY)));
+        win.style.left = nx + "px";
+        win.style.top = ny + "px";
+      });
+      handle.addEventListener("pointerup", () => { dragging = false; });
+    })();
+
+    const dz = document.getElementById("dropzone");
+    const fi = document.getElementById("file-input");
+    dz.onclick = () => fi.click();
+    fi.onchange = (e) => { if (e.target.files[0]) uploadJsonFile(e.target.files[0]); };
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("dragover"); };
+    dz.ondragleave = () => dz.classList.remove("dragover");
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) uploadJsonFile(e.dataTransfer.files[0]);
+    };
+
+    document.getElementById("btn-dl-replay").onclick = () => {
+      if (currentReplayId) window.location.href = `/api/replays/${encodeURIComponent(currentReplayId)}/download`;
+    };
+    document.getElementById("btn-prev").onclick = () => { stopPlay(); renderStep(currentStep - 1); };
+    document.getElementById("btn-next").onclick = () => { stopPlay(); renderStep(currentStep + 1); };
+    document.getElementById("step-slider").oninput = (e) => { stopPlay(); renderStep(Number(e.target.value)); };
+    document.getElementById("btn-play").onclick = () => {
+      if (playTimer) { stopPlay(); return; }
+      const ms = Number(document.getElementById("speed-select").value);
+      document.getElementById("btn-play").textContent = "⏸ Pausa";
+      playTimer = setInterval(() => {
+        if (!currentReplay || currentStep >= currentReplay.frames.length - 1) { stopPlay(); return; }
+        renderStep(currentStep + 1);
+      }, ms);
+    };
+
+    init();
+  </script>
+</body>
+</html>

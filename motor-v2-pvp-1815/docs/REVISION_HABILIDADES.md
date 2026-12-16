@@ -1,0 +1,18 @@
+# Revisión automatizada por habilidad
+
+Abrir `/revision-habilidades`. La vista es de laboratorio y no modifica la partida viva ni el catálogo.
+
+- Inventario: una fila por `cardId + abilityId`; se lee el JSON canónico completo. Los programas exactamente iguales tienen una huella estable que conserva ventana, jugador, coste, objetivos, zonas, sus condiciones y orden. Las familias de operación sirven solo para navegar y reutilizar plantillas. Revisar texto/edición individual aunque coincida la estructura.
+- Banco de pruebas: Backend Motor V2 ejecuta semillas ya autorizadas, dos veces desde instancias nuevas; se comprueba que las trazas coincidan y que se observen eventos esperados. La arena carga la proyección de espectador con ambas mesas. Pasar el replay no certifica todo el texto ni otras cartas del grupo.
+- Lote futuro: ejecutar cada caso individual desde las acciones legales, no inyectar efectos ni usar la salida del motor para fabricar lo esperado. Usar casos positivos y negativos por coste, objetivo válido/ausente, prevención, orden de disparos, fase, tipo de carta, alcance y privacidad. En barajar, probar destino por instancia, cantidad y semilla; en poner arriba, probar la siguiente extracción y no exponer el orden. Conservar generador de semillas: ejecución normal e inversa invierten los casos, no las jugadas; dos repeticiones por orden. Comparar trazas y códigos por id; no omitir bloqueadas.
+- Estados separados: pendiente de fuente, candidato de LLM, bloqueado de carga, discrepancia con regla, ejecutado en laboratorio, validado para la edición. Si no hay pasaje verificable, dejar pendiente. No improvisar condiciones desconocidas ni desbloquear una carta por similitud.
+
+## Prompt para generar propuestas de casos con un LLM
+
+> Usa solo el texto de la impresión indicada, el DAR y el FAQ de Primer Bloque aplicables. Si falta un fallo específico, registra la regla general y explica por qué aplica; si hay ambigüedad o contradicción, devuelve pendiente, no adivines. Por cada habilidad entrega JSONL con cardId, abilityId, edition, formatId, sourceURL, pageOrSection, sourceVersion, explicación breve, semilla, estado inicial, acciones legales en orden, aserciones de eventos y estado final, y contraejemplo. Distingue condición, coste, objetivo, efecto y motivo de cambio de zona. No leas la traza real para definir el resultado esperado. No escribas al catálogo ni apruebes tus propias propuestas. El verificador comprueba la cita, ejecuta el motor con la semilla original y emite artefactos reproducibles. Las fuentes y los casos ambiguos se revisan separadamente.
+
+Ejemplos pendientes de fixtures adicionales: poner una carta sobre el Castillo y verificar el próximo robo; devolución tras perder la habilidad; objetivo inválido; prevención opcional frente a prohibición continua. No se consideran implementados por existir en el inventario.
+
+## Cómo revisar una impresión
+
+Desde Inicio, pulsa **Revisar habilidades**. Usa **Por carta** para buscar por ID, nombre o edición y elegir una habilidad. **Familias similares** reúne al menos dos programas distintos que comparten tipo, evento y clases de operación. **Programas idénticos** muestra firmas compartidas; una búsqueda muestra los miembros que coinciden con ella. El inspector separa coste impreso, coste de la habilidad, objetivos, ventanas, acciones, condiciones y diagnóstico de carga. El banco muestra solo escenarios con evidencia explícita y conserva dos mesas de espectador, sin revelar manos privadas. Un escenario de carta no implica aprobar todas las habilidades de esa impresión.

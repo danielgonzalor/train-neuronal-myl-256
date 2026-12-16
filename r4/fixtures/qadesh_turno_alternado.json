@@ -1,0 +1,182 @@
+{
+  "id": "qadesh_disparos_ambos_jugadores",
+  "cards": [
+    1193,
+    1025,
+    447
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "pasivo",
+      "defId": 1025,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "defense"
+    },
+    {
+      "id": "felipe",
+      "defId": 1193,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "activo",
+      "defId": 1025,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "qadesh",
+      "defId": 447,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "p1-oro-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-3",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-4",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p2-oro-0",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p2-oro-1",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-mazo-0",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-1",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-2",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-3",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-4",
+      "defId": -1,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-0",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-1",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-2",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-3",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-4",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "qadesh"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "trigger:1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "p2-oro-0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": "v0.0.7",
+  "epoch": 2,
+  "model_class": "ActionPointerNetV7",
+  "activation": "gelu",
+  "architecture": {
+    "state_dim": 128,
+    "belief_in_dim": 24,
+    "cand_dim": 36,
+    "hidden_dim": 256,
+    "belief_dim": 64,
+    "cand_emb_dim": 128,
+    "num_archetypes": 4
+  },
+  "metrics": {
+    "timestamp": "2026-12-16T02:40:15.420704+00:00",
+    "version": "v0.0.7",
+    "epoch": 2,
+    "games": 4,
+    "win_rate": 0.25,
+    "avg_reward": 9.475,
+    "policy_loss": -0.014447,
+    "value_loss": 68.385904,
+    "entropy": 1.042125,
+    "eval_win_rate": 0.6,
+    "best_eval_win_rate": 0.6,
+    "belief_t2_acc": 0.0,
+    "belief_loss": 1.462
+  },
+  "pt_file": "v0.0.7.pt",
+  "updated_at": "2026-12-16T02:40:15.433534+00:00"
+}

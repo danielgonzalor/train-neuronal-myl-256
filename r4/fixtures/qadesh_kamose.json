@@ -1,0 +1,90 @@
+{
+  "id": "qadesh_kamose",
+  "seed": 447,
+  "cards": [
+    447,
+    514,
+    455
+  ],
+  "instances": [
+    {
+      "id": "qadesh",
+      "defId": 447,
+      "zone": "hand",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "kamose",
+      "defId": 514,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "aliado",
+      "defId": 455,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "otro",
+      "defId": 455,
+      "zone": "defense",
+      "owner": "p2",
+      "controller": "p2"
+    },
+    {
+      "id": "p1-g0",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g1",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g2",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g3",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    },
+    {
+      "id": "p1-g4",
+      "defId": -1,
+      "zone": "goldReserve",
+      "owner": "p1",
+      "controller": "p1"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "qadesh"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "kamose:kamose_salvation"
+      }
+    }
+  ]
+}

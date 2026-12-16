@@ -1,0 +1,185 @@
+{
+  "id": "esna_roba_antes_de_que_zagreus_anule_nival",
+  "cards": [
+    2259,
+    52,
+    16,
+    1178,
+    1179,
+    1180,
+    1181,
+    1182,
+    1183,
+    1184,
+    1185,
+    1186,
+    1187
+  ],
+  "seed": 1193,
+  "turn": "p1",
+  "instances": [
+    {
+      "id": "esna",
+      "defId": 2259,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "support"
+    },
+    {
+      "id": "zagreus",
+      "defId": 52,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "defense"
+    },
+    {
+      "id": "nival",
+      "defId": 16,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "p1-oro-0",
+      "defId": 1178,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-1",
+      "defId": 1179,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-2",
+      "defId": 1180,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-oro-3",
+      "defId": 1181,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "p1-mazo-0",
+      "defId": 1182,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-1",
+      "defId": 1183,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-2",
+      "defId": 1184,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-3",
+      "defId": 1185,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p1-mazo-4",
+      "defId": 1186,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-0",
+      "defId": 1187,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-1",
+      "defId": 1178,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-2",
+      "defId": 1179,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-3",
+      "defId": 1180,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "p2-mazo-4",
+      "defId": 1181,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "deck"
+    },
+    {
+      "id": "oro-ensayo-p1",
+      "defId": 1178,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "hand"
+    },
+    {
+      "id": "oro-ensayo-p2",
+      "defId": 1179,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "oro-ensayo-p1"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "PLAY",
+        "card": "nival"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "accept"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "accept"
+      }
+    }
+  ]
+}

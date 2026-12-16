@@ -1,0 +1,45 @@
+{
+  "id": 18,
+  "status": "verified",
+  "question": "¿Bec de Corbin #18 otorga +2 solo a su portador y permite buscar opcionalmente un Arma propia en una de las zonas impresas, sin exponer el Castillo?",
+  "sources": [
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.2.2, 4.4.2, 4.5.3 y §6, pp. 38–40 (Buscar, Cargar y Robar)",
+      "finding": "El Arma se asocia a un portador y no transfiere su bonus a otro. Toda búsqueda de Castillo iniciada termina en barajada aunque falle, y se muestra solo la carta encontrada con el filtro exigido."
+    },
+    {
+      "kind": "IMPRESION",
+      "url": "https://blog.myl.cl/lootbox-primer-bloque-2025/",
+      "reference": "Espada Sagrada #18, impresión local contrastada; publicación oficial lista a Bec de Corbin como Arma de Dragón",
+      "finding": "La impresión define +2 al portador y da la opción de buscar un Arma en Castillo o Cementerio, no en ambas zonas ni en las del rival."
+    }
+  ],
+  "test": "test/dios-bec.test.mjs",
+  "abilities": [
+    {
+      "id": "card_18_weapon_stat_buff",
+      "expected": "Solo el portador recibe +2 mientras el Arma está en juego con habilidad.",
+      "observed": "Fortaleza pasa de 2 a 4 solo en portador; no hay bono si se silencia y el Arma sale con su portador.",
+      "positive": [
+        "Bec 18 carga el portador antes del disparo y solo le da a él dos de fuerza"
+      ],
+      "negative": [
+        "Bec 18 deja de sumar si sale del juego o está silenciado"
+      ]
+    },
+    {
+      "id": "card_18_ab_0",
+      "expected": "Entrada opcional: busca una Arma propia en Castillo o Cementerio, muéstrala y ponla en mano. Mezcla el Castillo solo si lo buscaste.",
+      "observed": "El controlador elige una zona; el rival no ve la selección privada ni el orden. Cementerio muestra selección pública y no baraja el Castillo. Se puede pasar o fallar.",
+      "positive": [
+        "Bec 18 muestra solo el Arma encontrada en Castillo y baraja una vez",
+        "Bec 18 busca en Cementerio propio sin mezclar el Castillo"
+      ],
+      "negative": [
+        "Bec 18 puede declinar o fallar; solo la búsqueda iniciada en Castillo baraja"
+      ]
+    }
+  ]
+}

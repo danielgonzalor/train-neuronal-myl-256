@@ -1,0 +1,82 @@
+{
+  "id": 17,
+  "status": "verified",
+  "question": "¿Se cumplen las reglas de Kilgharrah #17 en laboratorio: ataque al entrar, imbloqueable, una copia propia en juego y coste previo a un robo cancelable?",
+  "sources": [
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2023/09/Documento-de-Preguntas-Frecuentes-MyL-Primer-Bloque-Septiembre-2023.pdf#page=44",
+      "reference": "FAQ Primer Bloque septiembre 2023, p. 44",
+      "finding": "Con cero o una carta no puede pagar; con dos o más el pago es exactamente dos, antes del robo."
+    },
+    {
+      "kind": "FAQ",
+      "url": "https://blog.myl.cl/wp-content/uploads/2026/05/FAQ-General-MYL_ligero.pdf",
+      "reference": "FAQ Primer Bloque mayo 2026, pp. 5, 15 y 27",
+      "finding": "Nudo de Isis en Reserva impide pagar; las cartas del Cementerio se muestran antes de mezclar; se cancela el robo, no el coste ya pagado."
+    },
+    {
+      "kind": "ORACULO",
+      "url": "https://blog.myl.cl/wp-content/uploads/2026/03/Oraculo-Toolkit-PB-2026-v1.1.pdf#page=4",
+      "reference": "Oráculo Toolkit 2026, p. 4, Desafiar a Arturo",
+      "finding": "Se juega en respuesta a una habilidad activada o disparada de un Aliado controlado por el rival; barajar una carta propia después de cancelar es opcional."
+    },
+    {
+      "kind": "DAR",
+      "url": "https://blog.myl.cl/faq-pbx-abril-2024/",
+      "reference": "DAR Primer Bloque julio 2021, §§4.5.3 (p. 17), 4.6.2 (p. 19) y 4.13",
+      "finding": "El pago antecede a la ventana para cancelar la habilidad. El Talismán resuelve antes de ir al Cementerio. El límite de copias en juego se lee según quién controla la carta."
+    }
+  ],
+  "test": "test/dios-kilgharrah.test.mjs",
+  "abilities": [
+    {
+      "id": "keyword:0:unblockable",
+      "expected": "No puede declararse un bloqueador contra Kilgharrah sin silencio.",
+      "observed": "El intento de bloqueo se rechaza; si está silenciado y ya podía atacar, el rival puede bloquear.",
+      "positive": [
+        "Kilgharrah 17 puede atacar al entrar y no se le puede declarar bloqueador"
+      ],
+      "negative": [
+        "Un aliado sin prisa no ataca al entrar y Kilgharrah 17 silenciado puede ser bloqueado"
+      ]
+    },
+    {
+      "id": "keyword:1:canAttackOnEnterPlay",
+      "expected": "Puede declararse atacante el turno en que ingresa.",
+      "observed": "Puede atacar tras entrar en Vigilia; Ellyllon, sin esa palabra clave, no consigue la misma acción.",
+      "positive": [
+        "Kilgharrah 17 puede atacar al entrar y no se le puede declarar bloqueador"
+      ],
+      "negative": [
+        "Un aliado sin prisa no ataca al entrar y Kilgharrah 17 silenciado puede ser bloqueado"
+      ]
+    },
+    {
+      "id": "play_rule:uniqueInPlay",
+      "expected": "Solo una copia propia en juego, no una copia global.",
+      "observed": "En la misma prueba el motor rechaza otra copia propia y acepta jugarla si la que ya está en juego pertenece al rival.",
+      "positive": [
+        "Kilgharrah 17 impide una segunda copia propia, no la copia del rival"
+      ],
+      "negative": [
+        "Kilgharrah 17 rechaza un segundo ejemplar propio incluso con Oros suficientes"
+      ]
+    },
+    {
+      "id": "kilgharrah_draw",
+      "expected": "Solo en Vigilia propia en juego, una vez por turno; revela y baraja exactamente dos cartas propias como coste, roba dos si no se cancela; Nudo de Isis en Reserva impide el pago.",
+      "observed": "Se revelan las dos cartas antes de un solo barajado, sin revelar el orden. Pasar resuelve el robo. Arturo cancela el robo sin devolver el coste ni liberar el límite del turno.",
+      "positive": [
+        "Kilgharrah 17 muestra dos cartas propias y paga antes de barajar una vez y robar dos",
+        "Kilgharrah 17 roba si el rival pasa o no puede pagar Arturo",
+        "Kilgharrah 17 pierde el robo ante Arturo sin recuperar el coste ni su uso"
+      ],
+      "negative": [
+        "Kilgharrah 17 no se ofrece con menos de dos en Cementerio, fuera de Vigilia propia, fuera de juego o silenciado",
+        "Kilgharrah 17 solo activa una vez incluso si le quedan dos cartas aptas",
+        "Nudo de Isis impide el coste de Kilgharrah 17 solo mientras está en Reserva"
+      ]
+    }
+  ]
+}

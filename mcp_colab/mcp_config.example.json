@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "myl-colab-drive": {
+      "command": "C:\\Users\\danie\\Documents\\train-neuronal-myl-256\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\danie\\Documents\\train-neuronal-myl-256\\mcp_colab\\server.py"
+      ]
+    }
+  }
+}

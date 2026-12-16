@@ -1,0 +1,107 @@
+{
+  "id": "kilgharrah_arturo",
+  "cards": [
+    17,
+    42,
+    455
+  ],
+  "seed": 42,
+  "turn": "p1",
+  "phase": "VIGIL",
+  "instances": [
+    {
+      "id": "dragon",
+      "defId": 17,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "defense"
+    },
+    {
+      "id": "own-top",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "own-bottom",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "deck"
+    },
+    {
+      "id": "grave-0",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "grave-1",
+      "defId": 455,
+      "owner": "p1",
+      "controller": "p1",
+      "zone": "graveyard"
+    },
+    {
+      "id": "arturo",
+      "defId": 42,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "hand"
+    },
+    {
+      "id": "rival-gold",
+      "defId": -1,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "goldReserve"
+    },
+    {
+      "id": "rival-grave",
+      "defId": 455,
+      "owner": "p2",
+      "controller": "p2",
+      "zone": "graveyard"
+    }
+  ],
+  "actions": [
+    {
+      "player": "p1",
+      "action": {
+        "type": "ACTIVATE",
+        "card": "dragon",
+        "ability": "kilgharrah_draw"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "grave-0"
+      }
+    },
+    {
+      "player": "p1",
+      "action": {
+        "type": "CHOOSE",
+        "value": "grave-1"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "arturo"
+      }
+    },
+    {
+      "player": "p2",
+      "action": {
+        "type": "CHOOSE",
+        "value": "rival-grave"
+      }
+    }
+  ]
+}

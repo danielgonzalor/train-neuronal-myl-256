@@ -1,0 +1,35 @@
+{
+  "version": "v0.0.8",
+  "epoch": 20,
+  "model_class": "ActionPointerNetV8",
+  "activation": "gelu",
+  "architecture": {
+    "vocab_size": 1816,
+    "state_dim": 128,
+    "belief_in_dim": 32,
+    "cand_dim": 40,
+    "card_emb_dim": 32,
+    "hidden_dim": 256,
+    "belief_dim": 64,
+    "cand_emb_dim": 128,
+    "num_archetypes": 4,
+    "num_threats": 4
+  },
+  "metrics": {
+    "timestamp": "2026-12-16T03:36:03.500307+00:00",
+    "version": "v0.0.8",
+    "epoch": 20,
+    "games": 24,
+    "win_rate": 0.4167,
+    "avg_reward": 17.0079,
+    "policy_loss": -0.007225,
+    "value_loss": 4.568521,
+    "entropy": 0.005,
+    "belief_loss": 0.1266,
+    "threat_loss": 0.045,
+    "t2_belief_acc": 79.2,
+    "elapsed_s": 12.34
+  },
+  "pt_file": "v0.0.8.pt",
+  "updated_at": "2026-12-16T03:36:03.508809+00:00"
+}
