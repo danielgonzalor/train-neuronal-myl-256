@@ -1902,7 +1902,7 @@ def export_studio_v7(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Entrenamiento PPO + ActionPointerNetV7/V8")
-    parser.add_argument("--version", type=str, default="v0.0.10")
+    parser.add_argument("--version", type=str, default="v0.0.9")
     parser.add_argument("--epochs", type=int, default=48)
     parser.add_argument("--games-per-epoch", type=int, default=100)
     parser.add_argument("--eval-games", type=int, default=40)
