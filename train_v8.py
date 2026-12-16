@@ -1,4 +1,4 @@
-"""V8 PPO + ActionPointerNetV8 training and evaluation on real Motor V2 (NDJSON)."""
+"""Nueva versión PPO + ActionPointerNet sobre Motor V2 real (NDJSON)."""
 
 from __future__ import annotations
 
@@ -957,7 +957,7 @@ def export_studio_v8(
     cards_db: dict[int, dict[str, Any]],
     out_path: Path,
     n_games: int = 40,
-    version: str = "v0.0.8",
+    version: str = "nueva_version",
     log_dir: Path = Path("logs"),
     workers: list[MotorV2Env] | None = None,
 ) -> None:
@@ -983,8 +983,8 @@ def export_studio_v8(
             "motor": "Motor V2 NDJSON",
             "generated_at": now_dt.isoformat(),
             "eval_games_per_matchup": n_games,
-            "models": {"v002": "v0.0.7", "v004": version},
-            "models_list": ["v0.0.6", "v0.0.7", version],
+            "models": {"v002": "version_a", "v004": version},
+            "models_list": ["version_a", version],
             "decks": ["Caballero", "Eterno", "Faerie", "Sacer/Totem"],
         }
     }

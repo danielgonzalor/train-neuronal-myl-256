@@ -472,7 +472,7 @@ async def api_download_replay(replay_id: str) -> Response:
     data = _load_replay_raw(replay_id)
     if data is None:
         return JSONResponse(status_code=404, content={"error": "Replay no encontrado"})
-    version = data.get("training", {}).get("version") or data.get("_meta", {}).get("version") or "v0.0.7"
+    version = data.get("training", {}).get("version") or data.get("_meta", {}).get("version") or "nueva_version"
     ts_tag = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     safe_id = Path(replay_id).name
     dl_name = f"{safe_id}_{version}_{ts_tag}.json"
@@ -489,7 +489,7 @@ async def api_download_studio() -> Response:
     if not studio_path.exists():
         return JSONResponse(status_code=404, content={"error": "datos_telemetria_estudio.json no encontrado"})
     data = json.loads(studio_path.read_text(encoding="utf-8"))
-    version = data.get("_meta", {}).get("version") or "v0.0.7"
+    version = data.get("_meta", {}).get("version") or "nueva_version"
     ts_tag = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     dl_name = f"datos_telemetria_estudio_{version}_{ts_tag}.json"
     return Response(

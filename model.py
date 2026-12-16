@@ -1,4 +1,4 @@
-"""Neural network architecture (V5 Actor-Critic with LayerNorm+GELU & Action Masking) and checkpointing for MyL."""
+"""Neural network architectures (Actor-Critic & ActionPointerNet) and versioned checkpointing for MyL."""
 
 from __future__ import annotations
 
@@ -278,7 +278,7 @@ CARD_EMB_DIM_V8 = 32
 
 
 class ActionPointerNetV8(nn.Module):
-    """V8 PPO Actor-Critic Pointer Network with Card Embeddings, OpponentBeliefHead & OpponentThreatHead."""
+    """Nueva versión PPO Actor-Critic Pointer Network con Card Embeddings, OpponentBeliefHead y OpponentThreatHead."""
 
     def __init__(
         self,
@@ -534,7 +534,7 @@ def load_checkpoint(
     pt_path: str | Path,
     device: str | torch.device = "cpu",
 ) -> tuple[nn.Module, dict[str, Any]]:
-    """Load a RedNeuronalCompetitivaV5 or ActionPointerNetV7 checkpoint from a .pt file."""
+    """Load a model checkpoint from a .pt file."""
     payload = torch.load(pt_path, map_location=device, weights_only=False)
     arch = payload.get("architecture", {})
     if payload.get("model_class") == "ActionPointerNetV8" or "vocab_size" in arch:
