@@ -12,21 +12,60 @@ const { VOCAB_SIZE, cardDefIdToIndex, createPvpEnv, loadLegalRlDecks, selectPoli
 const catalog = loadCatalog(JSON.parse(readFileSync(`${tcgRoot}/r4/data/cartas.canonicas.v2.json`, "utf8")));
 const defaultDecks = loadLegalRlDecks(catalog);
 const defMap = new Map((catalog.cards || catalog).map((c) => [c.id, c]));
+const nameToDefMap = new Map();
+for (const c of (catalog.cards || catalog)) {
+  const n = (c.identity?.name || "").trim().toLowerCase();
+  if (n && !nameToDefMap.has(n)) nameToDefMap.set(n, c);
+}
 const envs = new Map();
 
 function mapActionToCandidate(act, idx, view, actor) {
   const cards = view.state.cards || [];
   const byId = new Map(cards.map((c) => [c.id, c]));
   const phase = view.state.phase;
+  const pending = view.state.pending || null;
+  const pendingKind = pending?.kind || "";
+  const pendingOpts = pending?.options || [];
+  const optIdx = pendingOpts.findIndex((o) => o.value === act.value);
+  const optObj = optIdx >= 0 ? pendingOpts[optIdx] : null;
+  const optLabel = optObj?.label || (typeof act.value === "string" ? act.value : null);
+
+  // Build lookup from viewedDeck / viewedHand if present
+  const viewedDeckMap = new Map();
+  for (const vc of (pending?.viewedDeck?.cards || [])) {
+    if (vc.id) viewedDeckMap.set(vc.id, vc);
+  }
+
+  // Find source card when in a pending decision (pending zone or recent triggered/played event)
+  const pendingZoneCard = cards.find((c) => c.zone === "pending" && c.owner === actor) || cards.find((c) => c.zone === "pending");
+  let recentEvCard = null;
+  const evs = view.events || [];
+  for (let i = evs.length - 1; i >= 0; i--) {
+    if (["ABILITY_TRIGGERED", "ABILITY_ACTIVATED", "CARD_PLAYED"].includes(evs[i].type) && evs[i].card) {
+      recentEvCard = byId.get(evs[i].card) || null;
+      if (recentEvCard) break;
+    }
+  }
+  const sourceFallback = pendingZoneCard || recentEvCard || null;
+
   const valStr = typeof act.value === "string" ? act.value : "";
   const valNum = /^\d+$/.test(valStr) ? Number(valStr) : null;
   const srcCard = act.card ? byId.get(act.card) : (valStr ? byId.get(valStr) : null);
-  const tgtCard = act.target ? byId.get(act.target) : null;
-  const srcDef = srcCard ? defMap.get(srcCard.defId) : (act.defId ? defMap.get(act.defId) : (valNum !== null ? defMap.get(valNum) : null));
-  const tgtDef = tgtCard ? defMap.get(tgtCard.defId) : null;
+  const viewedDeckCard = valStr ? viewedDeckMap.get(valStr) : null;
+  const labelDef = optLabel ? nameToDefMap.get(optLabel.trim().toLowerCase()) : null;
+
+  let tgtCard = act.target ? byId.get(act.target) : null;
+  let srcDef = srcCard
+    ? defMap.get(srcCard.defId)
+    : (act.defId ? defMap.get(act.defId)
+      : (viewedDeckCard?.defId ? defMap.get(viewedDeckCard.defId)
+        : (valNum !== null ? defMap.get(valNum) : null)));
+  let tgtDef = tgtCard ? defMap.get(tgtCard.defId) : null;
 
   let actionType = "PASAR";
   let zoneOrigin = "sistema";
+  let isConfirm = null;
+
   if (act.type === "ADVANCE" || act.type === "PASS_WAR") {
     actionType = "PASAR";
     zoneOrigin = "sistema";
@@ -59,31 +98,89 @@ function mapActionToCandidate(act, idx, view, actor) {
     actionType = "BLOQUEAR";
     zoneOrigin = "campo";
   } else if (act.type === "CHOOSE") {
-    const pendingKind = view.state.pending?.kind || "";
-    if (pendingKind === "hand_limit_discard" || phase === "DRAW") {
+    const isBinaryPass = ["pass", "decline", "skip", "done", "continue", "none"].includes(valStr) || Boolean(optLabel && /no encontrar|ninguna|cerrar/i.test(optLabel));
+    const isBinaryAccept = ["accept", "pay", "shuffle", "prevent", "resolve"].includes(valStr);
+    const isBinaryKind =
+      pendingKind === "optional_trigger" ||
+      pendingKind === "arturo_optional_shuffle" ||
+      pendingKind === "counter_offer" ||
+      pendingKind === "destruction_prevention" ||
+      pendingKind === "kilgharrah_ability_response" ||
+      pendingKind === "after_entry_lab_response" ||
+      pendingKind.startsWith("hand_response_");
+
+    if (pendingKind === "weapon_host") {
+      actionType = "ELEGIR_PORTADOR";
+      zoneOrigin = "campo";
+      if (srcCard && !tgtCard) {
+        tgtCard = srcCard;
+        tgtDef = srcDef;
+      }
+    } else if (pendingKind === "hand_limit_discard" || pendingKind === "discard_cost" || pendingKind === "discard_effect" || phase === "DRAW") {
       actionType = "DESCARTAR_MANO";
       zoneOrigin = "mano";
-    } else if (phase === "DECLARE_BLOCK" || phase === "TALISMAN_WAR") {
-      actionType = "RESPUESTA_BLOQUEO";
-      zoneOrigin = "campo";
-    } else {
+    } else if (isBinaryKind || isBinaryPass || isBinaryAccept) {
+      actionType = isBinaryPass ? "DECISION_RECHAZAR" : "DECISION_ACEPTAR";
+      zoneOrigin = "sistema";
+      isConfirm = !isBinaryPass;
+      if (!srcDef && sourceFallback) {
+        srcDef = defMap.get(sourceFallback.defId) || null;
+      }
+    } else if (pendingKind === "search_deck" || pendingKind.startsWith("look_top")) {
       actionType = "TUTOR_MAZO";
       zoneOrigin = "mazo_tutor";
+      if (!srcDef && labelDef) srcDef = labelDef;
+    } else if (
+      pendingKind === "target" ||
+      pendingKind === "cost_target" ||
+      pendingKind === "cemetery_cost_first" ||
+      pendingKind === "cemetery_cost_second" ||
+      pendingKind === "effect_target_before_cost" ||
+      pendingKind === "search_graveyard" ||
+      pendingKind === "search_zone" ||
+      (srcCard && ["defense", "attack", "support", "graveyard", "banish"].includes(srcCard.zone))
+    ) {
+      actionType = "ELEGIR_OBJETIVO";
+      if (pendingKind === "search_graveyard" || pendingKind === "cemetery_cost_first" || pendingKind === "cemetery_cost_second" || srcCard?.zone === "graveyard") {
+        zoneOrigin = "cementerio";
+      } else if (srcCard?.zone === "banish") {
+        zoneOrigin = "destierro";
+      } else {
+        zoneOrigin = "campo";
+      }
+      if (!srcDef && labelDef) srcDef = labelDef;
+      if (srcCard && !tgtCard) {
+        tgtCard = srcCard;
+        tgtDef = srcDef;
+      }
+    } else {
+      actionType = "ELEGIR_OPCION";
+      zoneOrigin = "sistema";
+      if (!srcDef && labelDef) srcDef = labelDef;
+      if (!srcDef && sourceFallback) srcDef = defMap.get(sourceFallback.defId) || null;
     }
   }
 
-  const defId = srcCard?.defId ?? srcDef?.id ?? null;
+  const resolvedSrc = srcCard || (isConfirm !== null ? sourceFallback : null);
+  const defId = resolvedSrc?.defId ?? srcDef?.id ?? null;
   const tgtDefId = tgtCard?.defId ?? tgtDef?.id ?? null;
   const rulesText = (srcDef?.printed?.rulesText || "").toLowerCase();
+  const cardName =
+    srcCard?.name ||
+    srcDef?.identity?.name ||
+    (viewedDeckCard?.name) ||
+    (sourceFallback && isConfirm !== null ? sourceFallback.name : null) ||
+    null;
 
   return {
     index: idx,
     action_type: actionType,
     raw_type: act.type,
+    pending_kind: pendingKind || null,
     zone_origin: zoneOrigin,
     card_id: defId,
     card_vocab_idx: defId ? cardDefIdToIndex(defId) : 0,
-    card_name: srcCard?.name || srcDef?.identity?.name || null,
+    card_name: cardName,
     card_kind: srcCard?.kind || srcDef?.identity?.cardType || null,
     cost: Number(srcDef?.printed?.cost ?? 0),
     strength: Number(srcCard?.strength ?? srcDef?.printed?.strength ?? 0),
@@ -96,6 +193,10 @@ function mapActionToCandidate(act, idx, view, actor) {
     target_cost: Number(tgtDef?.printed?.cost ?? 0),
     target_strength: Number(tgtCard?.strength ?? tgtDef?.printed?.strength ?? 0),
     target_ready: Boolean(tgtCard?.ready),
+    option_index: optIdx >= 0 ? optIdx : idx,
+    option_count: pendingOpts.length || 1,
+    option_label: optLabel,
+    is_confirm: isConfirm,
   };
 }
 
@@ -150,6 +251,7 @@ function summarizeView(envId, stepRes) {
     turnSeq: s.turnSeq ?? 1,
     phase: s.phase,
     step: s.step,
+    pending_kind: s.pending?.kind || null,
     done: Boolean(stepRes.done),
     truncated: Boolean(stepRes.truncated),
     winner: stepRes.winner ?? null,

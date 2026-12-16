@@ -172,18 +172,20 @@ def _format_frame_story(frame: dict[str, Any], prev_card_map: dict[str, dict[str
             lines.append(f"[{turn_label}] Inicia fase {ev.get('phase')} (turno {ev.get('turn')}).")
         elif et == "CARD_PLAYED":
             cname = f'"{ev["card_name"]}"' if ev.get("card_name") else _card_label(merged_map, ev.get("card"))
+            actor = ev.get("actor") or ev.get("player") or merged_map.get(ev.get("card", ""), {}).get("owner") or state.get("turn") or "p1"
             extra = f" [{ev['action_type']}]" if ev.get("action_type") else ""
-            lines.append(f"[{turn_label}] {ev.get('actor')} jugó {cname}{extra}.")
+            lines.append(f"[{turn_label}] {actor} jugó {cname}{extra}.")
         elif et == "COST_PAID":
             lines.append(f"[{turn_label}] Coste pagado por {_card_label(merged_map, ev.get('source'))}.")
         elif et == "VIRTUAL_GOLD_GENERATED":
             lines.append(
-                f"[{turn_label}] {ev.get('player')} generó +{ev.get('amount')} oro virtual "
+                f"[{turn_label}] {ev.get('player') or state.get('turn') or 'p1'} generó +{ev.get('amount')} oro virtual "
                 f"({_card_label(merged_map, ev.get('source'))})."
             )
         elif et == "ABILITY_ACTIVATED":
             cname = f'"{ev["card_name"]}"' if ev.get("card_name") else _card_label(merged_map, ev.get("card"))
-            lines.append(f"[{turn_label}] {ev.get('actor')} activó habilidad de {cname}.")
+            actor = ev.get("actor") or ev.get("player") or merged_map.get(ev.get("card", ""), {}).get("owner") or state.get("turn") or "p1"
+            lines.append(f"[{turn_label}] {actor} activó habilidad de {cname}.")
         elif et == "ABILITY_TRIGGERED":
             cname = f'"{ev["card_name"]}"' if ev.get("card_name") else _card_label(merged_map, ev.get("card"))
             lines.append(
@@ -196,7 +198,8 @@ def _format_frame_story(frame: dict[str, Any], prev_card_map: dict[str, dict[str
             lines.append(f"[{turn_label}] Target seleccionado por {src_name}: → {tgt_name}.")
         elif et == "ATTACK_DECLARED":
             cname = f'"{ev["card_name"]}"' if ev.get("card_name") else _card_label(merged_map, ev.get("card"))
-            lines.append(f"[{turn_label}] {ev.get('actor')} declaró ataque con {cname}.")
+            actor = ev.get("actor") or ev.get("player") or ev.get("owner") or merged_map.get(ev.get("card", ""), {}).get("owner") or state.get("turn") or "p1"
+            lines.append(f"[{turn_label}] {actor} declaró ataque con {cname}.")
         elif et == "BLOCK_DECLARED":
             cname = f'"{ev["card_name"]}"' if ev.get("card_name") else _card_label(merged_map, ev.get("card"))
             tgt = _card_label(merged_map, ev.get("target")) if ev.get("target") else ""
@@ -233,12 +236,24 @@ def _format_frame_story(frame: dict[str, Any], prev_card_map: dict[str, dict[str
 def _build_play_detail(frame: dict[str, Any], card_map: dict[str, dict[str, Any]]) -> dict[str, Any]:
     dec = frame.get("decision")
     if dec:
+        played_list = dec.get("played", [])
+        ab_obj = dec.get("activated") or {}
+        tgt_obj = dec.get("target_selection") or {}
+        resolved_cname = (
+            dec.get("card_name")
+            or (played_list[0].get("name") if played_list else None)
+            or ab_obj.get("card")
+            or tgt_obj.get("source")
+        )
         return {
             "action_type": dec.get("action_type"),
+            "card_name": resolved_cname,
+            "option_label": dec.get("option_label"),
+            "pending_kind": dec.get("pending_kind"),
             "policy_confidence": dec.get("policy_confidence"),
             "reward_step": dec.get("reward_step"),
             "hand": dec.get("hand_snapshot", []),
-            "played": dec.get("played", []),
+            "played": played_list,
             "activated": dec.get("activated"),
             "target_selection": dec.get("target_selection"),
             "rejected_candidates": dec.get("rejected_candidates", []),

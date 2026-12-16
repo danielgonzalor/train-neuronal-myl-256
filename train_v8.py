@@ -7,6 +7,7 @@ import json
 import random
 import time
 import unicodedata
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -207,26 +208,34 @@ def encode_candidate_v8(cand: dict[str, Any]) -> tuple[np.ndarray, int, int]:
         feat[CAND_ACTION_TYPES_V8.index(at)] = 1.0
     zo = cand.get("zone_origin", "sistema")
     if zo in CAND_ZONES_V8:
-        feat[12 + CAND_ZONES_V8.index(zo)] = 1.0
-    feat[18] = min(float(cand.get("cost", 0)), 8.0) / 8.0
-    feat[19] = min(float(cand.get("strength", 0)), 10.0) / 10.0
+        feat[17 + CAND_ZONES_V8.index(zo)] = 1.0
+    feat[23] = min(float(cand.get("cost", 0)), 8.0) / 8.0
+    feat[24] = min(float(cand.get("strength", 0)), 10.0) / 10.0
     ck = cand.get("card_kind") or ""
     if ck in CARD_KINDS:
-        feat[20 + CARD_KINDS.index(ck)] = 1.0
+        feat[25 + CARD_KINDS.index(ck)] = 1.0
     race = _strip_accents(cand.get("race", ""))
     for r_i, r_name in enumerate(BELIEF_RACES[:6]):
         if r_name in race:
-            feat[25 + r_i] = 1.0
+            feat[30 + r_i] = 1.0
     rules = cand.get("rules_text", "")
     for t_i, kw in enumerate(("destruye", "roba", "busca", "cementerio", "oro")):
         if kw in rules:
-            feat[31 + t_i] = 1.0
+            feat[36 + t_i] = 1.0
     if cand.get("target_card_id") is not None:
-        feat[36] = 1.0
-        feat[37] = min(float(cand.get("target_cost", 0)), 8.0) / 8.0
-        feat[38] = min(float(cand.get("target_strength", 0)), 10.0) / 10.0
-        feat[39] = 1.0 if cand.get("target_ready") else 0.0
-        feat[40] = 1.0 if cand.get("target_owner") == "rival" else 0.0
+        feat[41] = 1.0
+        feat[42] = min(float(cand.get("target_cost", 0)), 8.0) / 8.0
+        feat[43] = min(float(cand.get("target_strength", 0)), 10.0) / 10.0
+        feat[44] = 1.0 if cand.get("target_ready") else 0.0
+        feat[45] = 1.0 if cand.get("target_owner") == "rival" else 0.0
+
+    opt_cnt = max(1, int(cand.get("option_count", 1)))
+    opt_idx = int(cand.get("option_index", cand.get("index", 0)))
+    feat[46] = float(opt_idx) / float(max(1, opt_cnt - 1)) if opt_cnt > 1 else min(1.0, float(cand.get("index", 0)) / 32.0)
+    is_conf = cand.get("is_confirm")
+    feat[47] = 1.0 if is_conf is True else (-1.0 if is_conf is False else 0.0)
+    lbl = cand.get("option_label") or cand.get("card_name") or ""
+    feat[48] = ((zlib.crc32(lbl.encode("utf-8")) % 997) + 1) / 998.0 if lbl else ((int(cand.get("index", 0)) + 1) / 64.0)
     return feat, int(cand.get("card_vocab_idx", 0)), int(cand.get("target_vocab_idx", 0))
 
 
@@ -243,9 +252,21 @@ def compute_tactical_reward_v8(
     phase = prev_st.get("phase", "VIGIL")
     atype = cand.get("action_type", "PASAR")
     cands = prev_st.get("candidates", [])
+    is_forced = len(cands) <= 1
     p_masivo, p_rev_oros, p_robo_combo, p_aggro = [float(x) for x in threat_probs]
 
     own_allies = sum(1 for c in prev_st.get("self_field", []) if c.get("kind") == "Aliado")
+
+    if is_forced:
+        if next_st.get("done"):
+            winner = next_st.get("winner")
+            if winner == actor:
+                return 10.0
+            if winner == "draw":
+                return 0.0
+            if winner is not None:
+                return -10.0
+        return 0.0
 
     # 1. Strict Gold Priority
     if atype == "BAJAR_ORO":
@@ -258,7 +279,7 @@ def compute_tactical_reward_v8(
     elif atype == "DESCARTAR_MANO":
         # Strong penalty for hitting 8-card hand_limit_discard
         rew -= 0.60
-    elif atype == "PASAR" and phase == "VIGIL":
+    elif atype == "PASAR" and phase == "VIGIL" and len(cands) >= 2:
         if any(c.get("action_type") == "BAJAR_ORO" for c in cands):
             rew -= 0.80
 
@@ -282,13 +303,49 @@ def compute_tactical_reward_v8(
     if atype in ("BLOQUEAR", "RESPUESTA_BLOQUEO"):
         rew += 0.30
 
-    # 4. Castle damage & ally trade shaping
-    opp_deck_delta = int(prev_st.get("opp_deck_len", 0)) - int(next_st.get("opp_deck_len", 0))
-    self_deck_delta = int(prev_st.get("self_deck_len", 0)) - int(next_st.get("self_deck_len", 0))
-    if opp_deck_delta > 0 and opp_deck_delta < 15:
-        rew += 0.15 * opp_deck_delta
-    if self_deck_delta > 0 and self_deck_delta < 15:
-        rew -= 0.12 * self_deck_delta
+    # 4. Real castle damage from events (never penalize deck -> hand draw/tutor)
+    events = next_st.get("events", [])
+    opp_dmg, self_dmg = 0, 0
+    extra_draw_or_tutor = 0
+    for ev in events:
+        et = ev.get("type")
+        if et == "DAMAGE_ASSIGNED":
+            amt = int(ev.get("amount") or 0)
+            if ev.get("player") == actor:
+                self_dmg += amt
+            else:
+                opp_dmg += amt
+        elif et == "ZONE_CHANGED" and ev.get("from") == "deck":
+            to_z = ev.get("to")
+            reason = ev.get("reason", "")
+            if to_z in ("graveyard", "banish") and reason != "combat_damage":
+                if ev.get("owner") == actor:
+                    self_dmg += 1
+                else:
+                    opp_dmg += 1
+            elif to_z == "hand" and ev.get("owner") == actor and reason != "final_draw":
+                extra_draw_or_tutor += 1
+
+    if opp_dmg > 0:
+        rew += 0.15 * min(15, opp_dmg)
+    if self_dmg > 0:
+        rew -= 0.12 * min(15, self_dmg)
+
+    # Micro-reward (+0.10) for extra draw or tutor by ability while hand <= 8,
+    # or auto-overdraw penalty (-0.20 per card above 8) when drawing with >= 7 cards
+    prev_hand_len = len(prev_st.get("self_hand", []))
+    next_hand_len = len(next_st.get("self_hand", []))
+    if extra_draw_or_tutor > 0 or atype == "TUTOR_MAZO":
+        if prev_hand_len >= 7 and next_hand_len > 8:
+            rew -= 0.20 * (next_hand_len - 8)
+        elif next_hand_len <= 8:
+            rew += 0.10
+
+    # Early gold-base burn penalty (-0.35) if p1 sacrifices/banishes own gold leaving <=1 before T7 or 0 any turn
+    prev_gold_tot = int(prev_st.get("gold_total", 0))
+    next_gold_tot = int(next_st.get("gold_total", 0))
+    if next_gold_tot < prev_gold_tot and ((turn <= 7 and next_gold_tot <= 1) or next_gold_tot == 0):
+        rew -= 0.35
 
     opp_field_delta = len(prev_st.get("opp_field", [])) - len(next_st.get("opp_field", []))
     self_field_delta = len(prev_st.get("self_field", [])) - len(next_st.get("self_field", []))
@@ -429,9 +486,10 @@ def _snapshot_motor_frame(
 
     atype = cand["action_type"]
     cname = cand.get("card_name")
-    played = [{"cid": cand.get("card_id"), "name": cname, "kind": cand.get("card_kind"), "zone": cand["zone_origin"]}] if cname and atype in ("BAJAR_ORO", "JUGAR_MANO", "EQUIPAR", "TUTOR_MAZO", "USAR_CEMENTERIO", "USAR_DESTIERRO") else []
-    activated = {"card": cname, "mode": "activated", "ability": cand.get("rules_text") or atype} if cname and atype in ("ACTIVAR_CAMPO", "RESPUESTA_BLOQUEO") else None
-    tgt = {"source": cname or atype, "ability": atype, "target": cand["target_card_name"]} if cand.get("target_card_name") else None
+    opt_lbl = cand.get("option_label")
+    played = [{"cid": cand.get("card_id"), "name": cname, "kind": cand.get("card_kind"), "zone": cand["zone_origin"]}] if cname and atype in ("BAJAR_ORO", "JUGAR_MANO", "EQUIPAR", "TUTOR_MAZO", "USAR_CEMENTERIO", "USAR_DESTIERRO", "DESCARTAR_MANO") else []
+    activated = {"card": cname or opt_lbl or atype, "mode": "activated", "ability": cand.get("rules_text") or opt_lbl or atype} if atype in ("ACTIVAR_CAMPO", "RESPUESTA_BLOQUEO", "DECISION_ACEPTAR", "DECISION_RECHAZAR", "ELEGIR_OPCION") else None
+    tgt = {"source": cname or opt_lbl or atype, "ability": atype, "target": cand["target_card_name"] or opt_lbl} if (cand.get("target_card_name") or atype in ("ELEGIR_PORTADOR", "ELEGIR_OBJETIVO")) else None
 
     return {
         "revision": step_num,
@@ -454,6 +512,9 @@ def _snapshot_motor_frame(
         "decision": {
             "actor": "p1",
             "action_type": atype,
+            "card_name": cname,
+            "option_label": opt_lbl,
+            "pending_kind": cand.get("pending_kind"),
             "zone_origin": cand["zone_origin"],
             "policy_confidence": round(float(prob), 4),
             "reward_step": round(float(rew), 4),
@@ -588,6 +649,7 @@ def _run_motor_episode(
             "cm": cm, "s_ids": s_ids, "t_ids": t_ids,
             "act": idx, "lp": lp, "rew": rew, "val": val,
             "done": bool(next_st["done"]),
+            "decision_mask": len(cands) > 1,
             "opp_arch": p2_idx,
             "opp_threat": opp_threat_target,
             "cands": cands,
@@ -679,7 +741,7 @@ def train_v8(
                 ep_results = list(pool.map(_run_one, range(1, games_per_epoch + 1)))
 
             b_sv, b_bv, b_hi, b_fi, b_ori = [], [], [], [], []
-            b_cm, b_si, b_ti, b_act, b_lp, b_adv, b_ret, b_opp, b_thr = [], [], [], [], [], [], [], [], []
+            b_cm, b_si, b_ti, b_act, b_lp, b_adv, b_ret, b_opp, b_thr, b_dm = [], [], [], [], [], [], [], [], [], []
             ep_wins, ep_rews, t2_tot, t2_ok = 0, [], 0, 0
 
             for g_idx, res in enumerate(ep_results, 1):
@@ -715,6 +777,7 @@ def train_v8(
                     b_act.append(x["act"]); b_lp.append(x["lp"])
                     b_adv.append(float(adv[i])); b_ret.append(float(ret[i]))
                     b_opp.append(x["opp_arch"]); b_thr.append(x["opp_threat"])
+                    b_dm.append(x.get("decision_mask", True))
 
             adv_arr = np.array(b_adv, dtype=np.float32)
             if np.std(adv_arr) > 1e-6:
@@ -764,15 +827,17 @@ def train_v8(
                     t_ret = torch.tensor([b_ret[i] for i in idxs], dtype=torch.float32, device=device)
                     t_opp = torch.tensor([b_opp[i] for i in idxs], dtype=torch.long, device=device)
                     t_thr = torch.tensor(np.array([b_thr[i] for i in idxs]), dtype=torch.float32, device=device)
+                    t_dm = torch.tensor([1.0 if b_dm[i] else 0.0 for i in idxs], dtype=torch.float32, device=device)
+                    dm_denom = t_dm.sum().clamp(min=1.0)
 
                     dist = torch.distributions.Categorical(logits=logits)
                     new_lp = dist.log_prob(t_act)
                     ratio = torch.exp(new_lp - t_olp)
                     surr1 = ratio * t_adv
                     surr2 = torch.clamp(ratio, 1.0 - clip_eps, 1.0 + clip_eps) * t_adv
-                    p_loss = -torch.min(surr1, surr2).mean()
+                    p_loss = -(torch.min(surr1, surr2) * t_dm).sum() / dm_denom
                     v_loss = F.mse_loss(vals, t_ret)
-                    ent = dist.entropy().mean()
+                    ent = (dist.entropy() * t_dm).sum() / dm_denom
                     belief_loss = F.cross_entropy(opp_logits, t_opp, weight=cls_w_t)
                     threat_loss = F.binary_cross_entropy_with_logits(thr_logits, t_thr)
 
